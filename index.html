@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1315">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>E-Bike</title>
+<style>
+:root{--bg:#0e1315;--card:#172024;--ink:#e8eef0;--mut:#8b999d;--teal:#3fc0cf;--yel:#ffd21f;--red:#ff4d4d;--grn:#5fd38a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 90px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{padding:4px 12px;border-radius:99px;font-weight:700;font-size:14px;background:#263238;color:var(--mut)}
+.badge.on{background:#123a2a;color:var(--grn)}.badge.turbo{background:#4a1111;color:var(--red);animation:p 1s infinite}.badge.walk{background:#3a3311;color:var(--yel)}
+@keyframes p{50%{opacity:.6}}
+.speed{text-align:center;margin:10px 0 4px}.speed b{font-size:min(34vw,170px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-4px}.speed span{display:block;color:var(--mut);margin-top:-4px}
+.bat{height:16px;border-radius:8px;background:#263238;overflow:hidden;margin:8px 0 4px}.bat i{display:block;height:100%;background:var(--grn);transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.c{background:var(--card);border-radius:12px;padding:10px}.c small{display:block;color:var(--mut);font-size:12px}.c b{font-size:22px;font-variant-numeric:tabular-nums}
+.flags{display:flex;gap:6px;flex-wrap:wrap;min-height:26px}.flags span{font-size:13px;padding:3px 9px;border-radius:99px;background:#263238}
+.flags .r{background:#4a1111;color:#ffb3b3}.flags .y{background:#3a3311;color:var(--yel)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;background:var(--teal);color:#06292d;width:100%;margin:6px 0}
+button.sec{background:#263238;color:var(--ink)}button.stop{background:var(--red);color:#fff}
+h2{font-size:18px;margin:22px 0 8px}
+.ride{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.ride .h{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.ride .s{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.ride canvas{width:100%;height:160px;margin-top:8px;border-radius:8px;background:#0b1012}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#121a1d;border-top:1px solid #243033;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:14px 0;color:var(--mut);text-decoration:none;font-weight:600}nav a.on{color:var(--teal)}
+section{display:none}section.on{display:block}
+label{display:block;margin:12px 0 4px;color:var(--mut)}input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #2c3a3e;background:#0b1012;color:var(--ink)}
+.msg{color:var(--mut);font-size:14px;text-align:center;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<section id="s-ride" class="on">
+ <div class="top"><span class="badge" id="conn">Not connected</span><span class="badge" id="mode">–</span></div>
+ <div class="speed"><b id="spd">0</b><span>km/h</span></div>
+ <div class="bat"><i id="batbar" style="width:0%"></i></div>
+ <div class="top" style="color:var(--mut);font-size:14px"><span id="batpct">Battery –</span><span id="batv">– V</span></div>
+ <div class="grid">
+  <div class="c"><small>Power</small><b id="pw">–</b></div>
+  <div class="c"><small>Assist</small><b id="as">–</b></div>
+  <div class="c"><small>Cadence</small><b id="cad">–</b></div>
+  <div class="c"><small>Distance km</small><b id="rkm">0.0</b></div>
+  <div class="c"><small>Time</small><b id="rt">0:00</b></div>
+  <div class="c"><small>Avg km/h</small><b id="ravg">–</b></div>
+  <div class="c"><small>Max km/h</small><b id="rmax">–</b></div>
+  <div class="c"><small>Used</small><b id="rwh">0 Wh</b></div>
+  <div class="c"><small>Heatsink</small><b id="tmp">–</b></div>
+ </div>
+ <div class="flags" id="flags"></div>
+ <button id="bConn">Connect to bike</button>
+ <button id="bRide" class="sec">Start ride</button>
+ <p class="msg" id="msg"></p>
+</section>
+
+<section id="s-hist">
+ <h2>Totals</h2>
+ <div class="grid"><div class="c"><small>Bike odometer</small><b id="odo">–</b></div><div class="c"><small>Rides</small><b id="nr">0</b></div><div class="c"><small>Logged</small><b id="tkm">0 km</b></div></div>
+ <h2>Rides</h2><div id="list"></div>
+</section>
+
+<section id="s-set">
+ <h2>Settings</h2>
+ <label for="wheel">Wheel size (mm around). 700x28C = 2136</label><input id="wheel" type="number" inputmode="numeric" value="2136">
+ <button id="bWheel" class="sec">Send to bike</button>
+ <button id="bTrip" class="sec">Reset bike trip</button>
+ <button id="bExport" class="sec">Export all rides (JSON)</button>
+ <button id="bDemo" class="sec">Demo mode (no bike)</button>
+ <p class="msg">Turbo can only be turned on with the red switch on the bike. Not from the phone.</p>
+ <p class="msg" id="ver">v1</p>
+</section>
+</main>
+<nav><a href="#" data-s="ride" class="on">Ride</a><a href="#" data-s="hist">History</a><a href="#" data-s="set">Settings</a></nav>
+
+<script>
+'use strict';
+const SVC='6e6b0001-7e5a-4c1e-9b8a-5b1d0e0b1e01',TEL='6e6b0002-7e5a-4c1e-9b8a-5b1d0e0b1e01',CMD='6e6b0003-7e5a-4c1e-9b8a-5b1d0e0b1e01';
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+let dev=null,cmdChr=null,T=null,demoT=null,wake=null,geoId=null;
+let ride=null; // {start,end,moving,dist,max,wh,track:[[t,lat,lon,kmh,w]],lastT,startTrip}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){msg('Phone storage full: export and delete old rides')}}};
+function msg(s){$('msg').textContent=s}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x===a));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+a.dataset.s));if(a.dataset.s==='hist')drawHist()});
+
+/* ---------- bluetooth ---------- */
+async function connect(device){
+ dev=device;dev.addEventListener('gattserverdisconnected',onDisc);
+ $('conn').textContent='Connecting…';
+ const srv=await dev.gatt.connect();const s=await srv.getPrimaryService(SVC);
+ const tel=await s.getCharacteristic(TEL);cmdChr=await s.getCharacteristic(CMD);
+ tel.addEventListener('characteristicvaluechanged',e=>onData(e.target.value));await tel.startNotifications();
+ $('conn').textContent='Connected';$('conn').className='badge on';$('bConn').style.display='none';msg('');
+ store.set('hadDevice',true);keepAwake();
+ if(q.has('nfc')&&!ride)startRide();
+}
+async function pick(){
+ if(!navigator.bluetooth){msg('Bluetooth not supported here. Use Chrome on Android, over https.');return}
+ try{await connect(await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}],optionalServices:[0x1816]}))}catch(e){msg(e.message)}
+}
+async function autoConnect(){ // works when the phone already allowed this bike once (Chrome getDevices)
+ if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return false;
+ const ds=await navigator.bluetooth.getDevices();if(!ds.length)return false;
+ const d=ds[0];msg('Looking for the bike…');
+ try{
+  const ac=new AbortController();
+  await new Promise((res,rej)=>{const t=setTimeout(()=>{ac.abort();rej(new Error('Bike not found. Is it on?'))},8000);
+   d.addEventListener('advertisementreceived',()=>{clearTimeout(t);ac.abort();res()},{once:true});
+   d.watchAdvertisements?d.watchAdvertisements({signal:ac.signal}).catch(rej):(clearTimeout(t),res())});
+  await connect(d);return true}catch(e){msg(e.message);return false}
+}
+function onDisc(){$('conn').textContent='Lost - reconnecting';$('conn').className='badge';cmdChr=null;
+ setTimeout(async()=>{try{await connect(dev)}catch(e){$('conn').textContent='Not connected';$('bConn').style.display=''}},1500)}
+async function send(bytes){if(!cmdChr){msg('Connect to the bike first');return}await cmdChr.writeValue(new Uint8Array(bytes));msg('Sent')}
+
+/* ---------- data ---------- */
+function onData(v){ // 22 bytes, little-endian (see ESP32 code)
+ T={kmh:v.getUint16(0,true)/100,volt:v.getUint16(2,true)/100,amp:v.getInt16(4,true)/100,watt:v.getUint16(6,true),mode:v.getUint8(8),assist:v.getUint8(9),cad:v.getUint8(10),
+  temp:v.getInt8(11),flags:v.getUint8(12),pct:v.getUint8(13),odo:v.getUint32(14,true),trip:v.getUint32(18,true)};
+ show();logRide();
+}
+function show(){
+ $('spd').textContent=T.kmh<10?T.kmh.toFixed(1):Math.round(T.kmh);
+ const m=T.mode===1?['TURBO','badge turbo']:T.mode===2?['WALK','badge walk']:['NORMAL','badge on'];$('mode').textContent=m[0];$('mode').className=m[1];
+ $('batbar').style.width=T.pct+'%';$('batbar').style.background=T.pct<15?'var(--red)':T.pct<35?'var(--yel)':'var(--grn)';
+ $('batpct').textContent='Battery '+T.pct+'%';$('batv').textContent=T.volt.toFixed(1)+' V';
+ $('pw').textContent=T.watt+' W';$('as').textContent=T.assist?T.assist+'%':'off';$('cad').textContent=T.cad+' rpm';$('tmp').textContent=T.temp+' °C';
+ const f=[];if(T.flags&1)f.push(['Brake','r']);if(T.flags&2)f.push(['Lights on','']);if(T.flags&8)f.push(['Power reduced','y']);if(T.flags&16)f.push(['Battery low','r']);
+ $('flags').innerHTML=f.map(x=>`<span class="${x[1]}">${x[0]}</span>`).join('');
+ $('odo').textContent=(T.odo/1000).toFixed(1)+' km';
+}
+
+/* ---------- rides ---------- */
+function startRide(){
+ if(ride)return;ride={start:Date.now(),moving:0,dist:0,max:0,wh:0,maxW:0,maxT:0,track:[],lastT:Date.now(),startTrip:T?T.trip:null,turbo:0};
+ $('bRide').textContent='Stop ride';$('bRide').className='stop';keepAwake();
+ if(navigator.geolocation)geoId=navigator.geolocation.watchPosition(p=>{ride&&(ride.pos=[p.coords.latitude,p.coords.longitude,p.coords.speed])},()=>{},{enableHighAccuracy:true,maximumAge:2000});
+ tickRide();
+}
+function stopRide(){
+ if(!ride)return;ride.end=ride.endAt||Date.now();delete ride.endAt;if(geoId!==null)navigator.geolocation.clearWatch(geoId);geoId=null;
+ if(ride.dist>50){const all=store.get('rides',[]);delete ride.pos;delete ride.lastT;all.unshift(ride);store.set('rides',all);msg('Ride saved')}else msg('Too short, not saved');
+ ride=null;localStorage.removeItem('cur');$('bRide').textContent='Start ride';$('bRide').className='sec';
+}
+function saveCur(){if(ride){const c=Object.assign({},ride);delete c.pos;store.set('cur',c)}}
+function resumeRide(){const c=store.get('cur',null);if(!c)return;
+ if(Date.now()-c.lastT>15*60000){c.endAt=c.lastT;ride=c;ride.lastT=Date.now();stopRide();return} // old: save it
+ ride=null;startRide();Object.assign(ride,c,{lastT:Date.now()});msg('Ride continued')}
+function logRide(){
+ if(!ride||!T)return;const now=Date.now(),dt=(now-ride.lastT)/1000;ride.lastT=now;if(dt>5)return;
+ if(ride.startTrip===null)ride.startTrip=T.trip;
+ ride.dist=Math.max(0,T.trip-ride.startTrip);if(T.kmh>2)ride.moving+=dt;
+ ride.max=Math.max(ride.max,T.kmh);ride.wh+=Math.max(0,T.watt)*dt/3600;ride.maxW=Math.max(ride.maxW,T.watt);ride.maxT=Math.max(ride.maxT,T.temp);if(T.mode===1)ride.turbo+=dt;
+ const last=ride.track[ride.track.length-1];
+ if(!last||now-last[0]>3000){const p=ride.pos||[null,null];ride.track.push([now,p[0],p[1],+T.kmh.toFixed(1),T.watt])}
+ if(T.trip<ride.startTrip)ride.startTrip=T.trip; // trip was reset on the bike
+}
+function tickRide(){if(!ride)return;saveCur();
+ const t=(Date.now()-ride.start)/1000;$('rt').textContent=fmtT(t);$('rkm').textContent=(ride.dist/1000).toFixed(1);
+ $('ravg').textContent=ride.moving>5?(ride.dist/ride.moving*3.6).toFixed(1):'–';$('rmax').textContent=ride.max.toFixed(1);$('rwh').textContent=Math.round(ride.wh)+' Wh';
+ setTimeout(tickRide,1000)}
+const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+
+/* ---------- history ---------- */
+function drawHist(){
+ const all=store.get('rides',[]);$('nr').textContent=all.length;$('tkm').textContent=(all.reduce((a,r)=>a+r.dist,0)/1000).toFixed(1)+' km';
+ $('list').innerHTML=all.length?'':'<p class="msg">No rides yet.</p>';
+ all.forEach((r,i)=>{const d=document.createElement('div');d.className='ride';const km=r.dist/1000;
+  d.innerHTML=`<div class="h"><span>${new Date(r.start).toLocaleString()}</span><span>${fmtT((r.end-r.start)/1000)}</span></div>
+  <div class="s"><b>${km.toFixed(1)} km</b><span>avg ${r.moving?(r.dist/r.moving*3.6).toFixed(1):'–'}</span><span>max ${r.max.toFixed(1)} km/h</span><span>${Math.round(r.wh)} Wh</span><span>${km>0.1?Math.round(r.wh/km):'–'} Wh/km</span>${r.turbo>5?`<span style="color:var(--red)">Turbo ${fmtT(r.turbo)}</span>`:''}</div>
+  <canvas></canvas><div class="top"><button class="sec" data-g>GPX</button><button class="sec" data-d>Delete</button></div>`;
+  $('list').appendChild(d);plot(d.querySelector('canvas'),r);
+  d.querySelector('[data-g]').onclick=()=>gpx(r);d.querySelector('[data-d]').onclick=()=>{if(confirm('Delete this ride?')){all.splice(i,1);store.set('rides',all);drawHist()}}});
+}
+function plot(c,r){const w=c.width=c.clientWidth*2,h=c.height=320,x=c.getContext('2d');const pts=r.track.filter(p=>p[1]!==null);
+ if(pts.length>1){ // route, coloured by speed
+  let la=pts.map(p=>p[1]),lo=pts.map(p=>p[2]);const k=Math.cos(la[0]*Math.PI/180);const minA=Math.min(...la),maxA=Math.max(...la),minO=Math.min(...lo),maxO=Math.max(...lo);
+  const s=Math.min((w-20)/((maxO-minO)*k||1e-9),(h-20)/((maxA-minA)||1e-9));
+  const P=p=>[10+(p[2]-minO)*k*s,h-10-(p[1]-minA)*s];x.lineWidth=5;x.lineCap='round';
+  for(let i=1;i<pts.length;i++){const a=P(pts[i-1]),b=P(pts[i]),v=pts[i][3];x.strokeStyle=v>25?'#ff4d4d':v>18?'#ffd21f':'#3fc0cf';x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}
+ }else{ // no GPS: speed graph
+  const n=r.track.length;if(n<2)return;x.strokeStyle='#3fc0cf';x.lineWidth=3;x.beginPath();const mx=Math.max(30,...r.track.map(p=>p[3]));
+  r.track.forEach((p,i)=>{const X=i/(n-1)*w,Y=h-p[3]/mx*(h-10);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}}
+function gpx(r){const pts=r.track.filter(p=>p[1]!==null);if(!pts.length){alert('No GPS in this ride');return}
+ const s=`<?xml version="1.0"?>\n<gpx version="1.1" creator="E-Bike"><trk><name>${new Date(r.start).toISOString()}</name><trkseg>`+pts.map(p=>`<trkpt lat="${p[1]}" lon="${p[2]}"><time>${new Date(p[0]).toISOString()}</time></trkpt>`).join('')+'</trkseg></trk></gpx>';
+ dl(s,'ride-'+new Date(r.start).toISOString().slice(0,16).replace(':','')+'.gpx','application/gpx+xml')}
+function dl(s,n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click()}
+
+/* ---------- misc ---------- */
+async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(ride||dev))keepAwake()});
+function demo(){ // fake bike for testing the app
+ if(demoT){clearInterval(demoT);demoT=null;$('conn').textContent='Not connected';return}
+ let odo=1234000,trip=0,t=0;$('conn').textContent='Demo';$('bConn').style.display='none';$('conn').className='badge on';
+ demoT=setInterval(()=>{t+=0.25;const kmh=Math.max(0,22+6*Math.sin(t/9)+2*Math.sin(t*1.3)),b=new DataView(new ArrayBuffer(22));trip+=kmh/3.6*0.25;
+  const turbo=Math.sin(t/20)>0.8,w=Math.round(turbo?700:180+60*Math.sin(t/3));
+  b.setUint16(0,kmh*100,true);b.setUint16(2,(39.5-t/600)*100,true);b.setInt16(4,w/39*100,true);b.setUint16(6,w,true);b.setUint8(8,turbo?1:0);b.setUint8(9,60);b.setUint8(10,70);b.setInt8(11,42);
+  b.setUint8(12,(Math.sin(t/4)>0.95?1:0)|2);b.setUint8(13,76);b.setUint32(14,odo+trip,true);b.setUint32(18,trip,true);onData(b)},250)}
+
+$('bConn').onclick=pick;$('bRide').onclick=()=>ride?stopRide():startRide();
+$('bWheel').onclick=()=>{const v=+$('wheel').value;if(v<1000||v>3000){msg('1000-3000 mm');return}store.set('wheel',v);send([2,v&255,v>>8])};
+$('bTrip').onclick=()=>confirm('Reset the trip counter on the bike?')&&send([1]);
+$('bExport').onclick=()=>dl(JSON.stringify(store.get('rides',[])),'ebike-rides.json','application/json');
+$('bDemo').onclick=()=>{demo();document.querySelector('nav a').click()};
+$('wheel').value=store.get('wheel',2136);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+
+/* NFC tags open this page: ?nfc=1 (phone holder) -> connect + start ride.  ?ride=new (box tag) -> save ride, start new */
+(async()=>{
+ resumeRide();
+ if(q.has('demo'))demo();
+ if(q.has('ride')&&ride){stopRide()}
+ if(q.has('nfc')||q.has('ride')||store.get('hadDevice',false)){const ok=await autoConnect();if(!ok)msg('Tap "Connect to bike"')}
+ if(q.has('ride')&&!ride)startRide();
+})();
+</script>
+</body>
+</html>
