@@ -11,6 +11,10 @@ Box coordinates: x from the rear (0–310), y across (0 = centre line, + = right
 - **Battery tray lifts out.** The 4 Makita adapters bolt to a flat 1.5 mm aluminium tray (230 x 160).
   Open the lid → unplug the tray plug (XT60) → lift the tray out by 2 webbing straps → slide the batteries off outside.
   (There is no room to slide a battery off inside the box, the 2 rows touch end to end.)
+- **Wires never move.** Each blue adapter is bolted to the tray upside down (its flat top face on the tray), so the battery
+  sits on top of it, upside down. That's fine for Li-ion. The adapter wires stay on the tray: the 2S2P wiring (series + parallel)
+  is done on the tray, with **one XT60 plug** out to the controller. To take a battery off, you only slide the battery off its
+  adapter. The adapter and its wires stay where they are.
 - Use the TK4001-2 **with keyhole** for the lid and the 4 box-to-rack latches: a small padlock stops theft.
 
 ## 2. Keeping rain out
