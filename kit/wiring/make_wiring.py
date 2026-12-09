@@ -118,10 +118,11 @@ box(580, 760, 470, 130, 'Rules', [
  'Keep power wires short: caps, MOSFET, diode close together.',
  'Never power the ESP32 from USB AND 5 V at the same time.',
  'Test first with 2 batteries in series (no parallel) + lamp in series.',
- 'Fuse rating must be 58 V DC or more (42 V full battery).'], RED, '#fff7f7')
+ 'Fuse rating must be 58 V DC or more (42 V full battery).',
+ 'Always use 4 Makita packs with the SAME charge (charge them together).'], RED, '#fff7f7')
 box(30, 910, 1020, 70, 'Software sees', [
  'No throttle. Normal = pedal assist 250 W, off at 25 km/h.  Turbo (red switch) = pedal assist, full power - private land only.',
- 'Brakes cut the motor in hardware AND software.  Heatsink: less power from 80 °C, off at 100 °C.  Battery: less power under 31 V, off at 30 V.'], GRY)
+ 'Brakes cut the motor in hardware AND software.  Heatsink: less power from 80 °C, off at 100 °C.  Battery: less power under 33 V, off at 32 V.'], GRY)
 
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Arial, Helvetica, sans-serif"><rect width="100%" height="100%" fill="#fff"/>' + ''.join(o) + '</svg>'
 open('wiring_diagram.svg', 'w').write(svg); print('ok')

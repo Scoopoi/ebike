@@ -25,11 +25,11 @@ STEPS=[
  ('splash','Stænkskærm','splash_tray skrues under kassen bag rullen, med den bukkede kant nedad. Den holder vand og snavs fra dækket væk fra kassen.',['splash_tray (1,5 mm alu)','M4 ×4']),
  ('floor','Kassens bund','Buk box_body, så du får bund og sider (2 × 90°). Nit forvæg og bagvæg på (3,2 mm popnitter).',['box_body, box_front, box_rear','Popnitter 3,2×8']),
  ('latch','Låsene','4 TK4001-låse på bunden (2 på hver side, M5). Haspen griber om latch_plate på bagagebæreren. Så klikker kassen fast og af igen.',['TK4001-2 ×4','M5-bolte ×8']),
- ('bat','Batterierne','Skru de 4 Makita-adaptere fast i bunden med M4 (slidserne gør, at du kan rette dem ind). Klik de 4 batterier i. 2 i serie × 2 parallelt = 36 V.',['Makita-adapter ×4','Makita 18 V ×4','M4-bolte']),
+ ('bat','Batterierne','Skru de 4 Makita-adaptere fast i bunden med M4 (slidserne gør, at du kan rette dem ind). Klik de 4 batterier i. 2 i serie × 2 parallelt = 36 V. VIGTIGT: brug altid 4 batterier med samme ladning (lad dem op sammen), ellers kan et svagt batteri blive tømt for langt og låse sig.',['Makita-adapter ×4','Makita 18 V ×4','M4-bolte']),
  ('elec','Elektronikken','Kølepladen (5 mm, M3-gevind) på forvæggen. MOSFET med isoleringssæt og diode på kølepladen. Printet med ESP32, de 2 buck-moduler og sikringen. Motorens XT60 og GX16 kommer ud gennem kabelforskruningen.',['heatsink (5 mm alu)','Printplade + ESP32','XL7015 + MP1584','Sikring 30 A, ledning 14 AWG']),
  ('shell','Låg og sider','Nit de 6 lid_bracket på siderne og sæt M4-rivnøtter i. Låget skrues på med M4. Gummifødder (eller EVA-skum) under kassen.',['box_lid','lid_bracket ×6','Rivnøtter M4 ×6']),
  ('panel','Toppanelet','Det printede toppanel skrues i lågets vindue med 4× M3. Det har de 2 missile switches (tænd og Turbo), status-LED og lyssensor-kuplen.',['top_panel (3D-print)','Missile switch ×2','LDR + LED']),
- ('lights','Lys','De 2 lys-pods på siderne af kassen (LED-stjerne, linse, 22 Ω-modstand) og den røde baglygte-strip bagpå.',['light_pod ×2 (3D-print)','LED-stjerne ×2 + linse','Rød LED-strip 0,5 m','tail_diffuser']),
+ ('lights','Lys','De 2 lys-pods på siderne af kassen (LED-stjerne, linse, 22 Ω-modstand 3 W. Koden kører lyset på ca. 60 %, så modstanden ikke bliver for varm) og den røde baglygte-strip bagpå.',['light_pod ×2 (3D-print)','LED-stjerne ×2 + linse','Rød LED-strip 0,5 m','tail_diffuser']),
 ]
 G="""
 const STEPS=%s;

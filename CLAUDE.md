@@ -50,4 +50,6 @@ Pedal assist only (Danish pedelec rules: 250 W, 25 km/h). Turbo is for private l
 
 ## Rules
 - Never weaken safety: brake cut, fuse rated >= 58 V DC (now a 30 A 1000 V PV fuse), TO-220 insulation kit on the MOSFET.
+- Makita packs don't stop themselves when empty: controller cuts at 32 V (16 V per pack). Always 4 packs with the same charge.
+- Light pods: 22 ohm 3 W resistor, so the code runs them at PWM 150/255. Don't raise it without a bigger resistor.
 - After changing a shared number, update DXF, prints and the 3D model together, then run `check_dxf.py` and look at the 3D model.

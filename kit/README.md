@@ -82,8 +82,11 @@ Use an ESP32 board with a **WROOM** module (not WROVER: it uses pins 16/17 for m
 
 What it does: no throttle, everything is pedal controlled. Normal = pedal assist up to 250 W, fades out 23→25 km/h.
 Turbo = red switch, pedal assist with full power (knob sets it), no limit, 1 s soft start, **private land only**. Turbo needs the switch OFF at power-up.
-Brakes cut the motor in hardware and software. Heatsink: less power from 80 °C, off at 100 °C. Battery: less power under 31 V, off at 30 V.
-Lights: red tail always on, brake = 3 flashes then bright. White pods on when dark. Bluetooth: works with normal bike apps (speed/cadence) + the own app.
+Brakes cut the motor in hardware and software. Heatsink: less power from 80 °C, off at 100 °C. Battery: less power under 33 V, off at 32 V.
+Turbo motor guard: about 1 min over the motor rating, then it holds 14 A until the motor cools.
+If the code freezes for 1 s, the ESP32 restarts and the motor stops.
+**Batteries: always use 4 packs with the same charge (charge them together).** Makita packs do not stop by themselves when empty; the controller stops at 16 V per pack.
+Lights: white pods run at ~60 % in code (22 Ω resistor would get too hot at 100 %). Red tail always on, brake = 3 flashes then bright. White pods on when dark. Bluetooth: works with normal bike apps (speed/cadence) + the own app.
 
 I could only check the code for typing errors here, not run it on a real ESP32. So test step by step.
 
