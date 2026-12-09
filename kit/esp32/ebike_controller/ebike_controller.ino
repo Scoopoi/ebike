@@ -9,7 +9,11 @@
                1 s soft ramp. Switch must be OFF at power-up, then flipped ON, before Turbo works.
     Safety
       Brakes: hardware cut on the gate driver (diodes) + software cut here.
-      Heatsink: derate from 80 C, off at 100 C.  Battery: derate under 31 V, off at 30 V.
+      Heatsink: derate from 80 C, off at 100 C.  Battery: derate under 33 V, off at 32 V (16 V per Makita pack:
+               Makita packs do not stop by themselves, the tool must). Use 4 packs with the SAME charge.
+      Motor heat: Turbo may go over the motor's 14 A rating for about 1 minute, then it is held at 14 A
+               until the motor has cooled (estimate, no sensor).
+      Watchdog: if the code freezes for 1 s the ESP32 restarts (PWM pin goes low = motor off).
       Lost sensor / signal faults -> motor off.
 */
 #include <Arduino.h>
@@ -19,6 +23,7 @@
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLE2902.h>
+#include <esp_task_wdt.h>
 
 // ---------------- pins (see wiring diagram) ----------------
 const int PIN_PWM      = 25;  // -> 1k -> TC4420 IN (brake diodes also pull this low)
@@ -32,9 +37,10 @@ const int PIN_BRAKE_L  = 14;  // brake sensor, LOW = braking
 const int PIN_BRAKE_R  = 13;  // brake sensor, LOW = braking
 const int PIN_TURBO    = 19;  // red switch to GND, ON = LOW
 const int PIN_TEMP     = 4;   // DS18B20 (4.7k pull-up)
-const int PIN_WHITE    = 23;  // MOSFET -> 2 white light pods (12 V)
+const int PIN_WHITE    = 23;  // MOSFET -> 2 white light pods + front light (12 V, front via plug pins 8/3)
 const int PIN_TAIL     = 18;  // MOSFET -> red tail strip (12 V)
 const int PIN_TURBO_LED= 21;  // LED in the red switch
+const int PIN_STATUS   = 22;  // status LED in the top panel: on = ready, slow blink = low battery / derating, fast blink = fault
 
 // ---------------- settings ----------------
 const float WHEEL_MM_DEFAULT = 2136;   // 700x28C. Change in the app.
@@ -47,8 +53,12 @@ const float MOTOR_R      = 0.35;       // ohm, MY1016 (rough). Limits launch cur
 const float MOTOR_MAX_A  = 35;         // motor current limit at start
 const float ADC_V_PER_A  = 0.1;        // 2 mOhm * 50
 const float BATT_DIV     = (100.0 + 6.8) / 6.8;
-const float V_FULL = 42.0, V_EMPTY = 30.0, V_DERATE = 31.0;
+const float V_FULL = 42.0, V_EMPTY = 32.0, V_DERATE = 33.0;   // 2 Makita packs in series: 16 V each = 3.2 V per cell
 const float T_DERATE = 80, T_OFF = 100;
+const float MOTOR_RATED_A = 14;       // MY1016 36 V 350 W rated current
+const float MOTOR_HEAT_MAX = (25.0 * 25.0 - MOTOR_RATED_A * MOTOR_RATED_A) * 60;  // ~1 min at 25 A over the rating (A^2*s)
+const int   WHITE_PWM = 150;          // light pods: 1 W LED + 22 ohm at 12 V is 0.4 A / 3.5 W in the resistor at full.
+                                      // 150/255 = ~0.24 A average, ~2 W in the 3 W resistor. Do not raise.
 const int   PWM_FREQ = 20000, PWM_BITS = 10, PWM_MAX = (1 << PWM_BITS) - 1;
 
 // ---------------- state ----------------
@@ -58,7 +68,8 @@ volatile uint16_t wheelEvt1024 = 0, crankEvt1024 = 0;
 float wheelMm = WHEEL_MM_DEFAULT;
 float speedKmh = 0, cadence = 0, battV = 40, amps = 0, watts = 0, tempC = 25, assist = 0, duty = 0;
 float prevSpeed = 0, maxSpeed = 0, rideWh = 0;
-bool  walking = false, tempOk = false;
+bool  walking = false, tempOk = false, motorHot = false;
+float motorHeat = 0;
 bool  turbo = false, turboArmed = false, braking = false, lightsOn = false, brakeLight = false, derating = false, lowBatt = false;
 float turboRamp = 0;
 uint32_t odoM = 0, tripM = 0, lastSaveOdo = 0;
@@ -160,7 +171,7 @@ void setup() {
   pinMode(PIN_PWM, OUTPUT); digitalWrite(PIN_PWM, LOW);
   pwmSetup(PIN_PWM, 0, PWM_FREQ, PWM_BITS); pwmWrite(PIN_PWM, 0, 0);
   pwmSetup(PIN_WHITE, 1, 1000, 8); pwmSetup(PIN_TAIL, 2, 1000, 8);
-  pinMode(PIN_TURBO_LED, OUTPUT);
+  pinMode(PIN_TURBO_LED, OUTPUT); pinMode(PIN_STATUS, OUTPUT);
   pinMode(PIN_PAS, INPUT_PULLUP); pinMode(PIN_SPEED, INPUT_PULLUP);
   pinMode(PIN_BRAKE_L, INPUT_PULLUP); pinMode(PIN_BRAKE_R, INPUT_PULLUP); pinMode(PIN_TURBO, INPUT_PULLUP);
   analogReadResolution(12);
@@ -170,12 +181,20 @@ void setup() {
   prefs.begin("ebike", false); odoM = prefs.getUInt("odo", 0); wheelMm = prefs.getFloat("wheel", WHEEL_MM_DEFAULT); lastSaveOdo = odoM;
   turboArmed = digitalRead(PIN_TURBO) == HIGH;  // switch must start OFF
   bleSetup();
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  esp_task_wdt_config_t wdc = { .timeout_ms = 1000, .idle_core_mask = 0, .trigger_panic = true };
+  esp_task_wdt_reconfigure(&wdc);
+#else
+  esp_task_wdt_init(1, true);
+#endif
+  esp_task_wdt_add(NULL);   // watch this loop
   Serial.println("E-bike ready. Mode: NORMAL");
 }
 
 // ---------------- main loop: 100 Hz ----------------
 void loop() {
   static uint32_t tLast = 0, tBle = 0, tTemp = 0, tPrint = 0; static float iInt = 0; static uint32_t lastRevs = 0;
+  esp_task_wdt_reset();
   uint32_t now = millis(); if (now - tLast < 10) return; float dt = (now - tLast) / 1000.0; tLast = now;
 
   // --- sensors ---
@@ -218,6 +237,11 @@ void loop() {
   if (tempC > T_DERATE) { target *= constrain((T_OFF - tempC) / (T_OFF - T_DERATE), 0, 1); derating = true; }
   lowBatt = battV < V_DERATE;
   if (lowBatt) { target *= constrain((battV - V_EMPTY) / (V_DERATE - V_EMPTY), 0, 1); derating = true; }
+  // motor heat estimate: motor current = battery current / duty
+  float motorA = duty > 0.05 ? amps / duty : amps;
+  motorHeat = constrain(motorHeat + (motorA * motorA - MOTOR_RATED_A * MOTOR_RATED_A) * dt, 0, MOTOR_HEAT_MAX * 1.2);
+  if (motorHeat > MOTOR_HEAT_MAX) motorHot = true; else if (motorHeat < MOTOR_HEAT_MAX * 0.5) motorHot = false;
+  if (motorHot) { target = min(target, MOTOR_RATED_A); derating = true; }   // hold the motor at its rating
   if (!tempOk) target = min(target, 8.0f);    // no heatsink sensor -> gentle only
   if (braking) target = 0;
   if (!turbo && speedKmh >= LIMIT_KMH) target = 0;
@@ -229,7 +253,8 @@ void loop() {
     float ff = constrain(speedKmh / (31.0 * battV / 42.0), 0, 0.95);     // back-EMF: full duty = ~31 km/h at 42 V
     float err = target - amps; iInt = constrain(iInt + err * dt * 0.05, -0.3, 0.6);
     duty = ff + err * 0.01 + iInt;
-    duty = min(duty, ff + MOTOR_MAX_A * MOTOR_R / max(battV, 28.0f));    // never more than 35 A in the motor (launch)
+    float motorLimA = motorHot ? MOTOR_RATED_A : MOTOR_MAX_A;
+    duty = min(duty, ff + motorLimA * MOTOR_R / max(battV, 28.0f));      // never more than 35 A in the motor (launch), 14 A when hot
     duty = constrain(duty, 0, 0.97);
     if (amps > MAX_A * 1.2) { duty *= 0.5; iInt = 0; }                   // hard over-current
   }
@@ -238,7 +263,7 @@ void loop() {
   // --- lights ---
   float lux = readV(PIN_LIGHT);                 // high = bright
   if (lux < 0.6) lightsOn = true; else if (lux > 0.9) lightsOn = false;   // hysteresis
-  pwmWrite(PIN_WHITE, 1, lightsOn ? 255 : 0);
+  pwmWrite(PIN_WHITE, 1, lightsOn ? WHITE_PWM : 0);
   static uint32_t tDec = 0; static float decel = 0;   // slowing rate over 0.5 s (wheel sensor is too jumpy for less)
   if (now - tDec >= 500) { decel = (prevSpeed - speedKmh) / ((now - tDec) / 1000.0); prevSpeed = speedKmh; tDec = now; }
   static uint32_t decelUntil = 0; if (decel > 6) decelUntil = now + 600;   // hard slowing without lever = also brake light
@@ -248,6 +273,11 @@ void loop() {
   int tail = 70;                                // always on, dim
   if (brakeLight) tail = (now - brakeStart < 450 && (now / 75) % 2) ? 0 : 255;   // 3 quick flashes, then solid
   pwmWrite(PIN_TAIL, 2, tail);
+
+  // --- status LED ---
+  bool fault = !tempOk || tempC >= T_OFF || battV < V_EMPTY;
+  bool st = fault ? (now / 125) % 2 : (derating ? (now / 500) % 2 : true);
+  digitalWrite(PIN_STATUS, st ? HIGH : LOW);
 
   // --- BLE + serial ---
   if (now - tBle > 250) { bleSend(); tBle = now; }

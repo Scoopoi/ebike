@@ -18,7 +18,7 @@ Prices in DKK for the variant named. Variant names are exactly as on the page.
 | Lens 20 mm | 15 Degrees, Black Holder | https://www.aliexpress.com/item/1005006212627963.html |
 | 3 W resistor | 22R | https://www.aliexpress.com/item/1005010706621809.html |
 | Red LED strip | Waterproof IP65, 0.5M 30LEDs | https://www.aliexpress.com/item/1005007432916557.html |
-| TK4001-2 latch x2 | 304 TK4001-2 | https://www.aliexpress.com/item/1005012474392858.html |
+| TK4001-2 latch (need 4 in total, check the pack size) | 304 TK4001-2 | https://www.aliexpress.com/item/1005012474392858.html |
 | Missile switch | Blue switch w lid, Red switch, Red lid | https://www.aliexpress.com/item/1005009193149831.html |
 | Resistor kit | 0.25W 240PCS | https://www.aliexpress.com/item/1005013231549827.html |
 | Perfboard | 5x7cm 5pcs | https://www.aliexpress.com/item/1005007977006793.html |

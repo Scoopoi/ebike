@@ -22,6 +22,7 @@ Pedal assist only (Danish pedelec rules: 250 W, 25 km/h). Turbo is for private l
 ## Folders
 - `kit/dxf/` laser parts. `make_dxf.py` (steel + heatsink), `make_box.py` (1.5 mm alu box), `make_sheets.py` (nests one DXF per material
   into `sheets/`), `check_dxf.py` (checks overlap, hole size vs thickness, web, distance to bend lines). Run all 4 after any change.
+  `make_cut_now.py` -> `cut_now/` = only the parts that are safe to cut (nothing that waits on a measurement). `cut_now/CUT_LIST.md` lists cut vs wait.
   Layers: CUT, BEND (not cut), INFO (names). Units mm.
   Materials: 4 mm steel (S235), 1.5 mm aluminium 5754 (inside radius 1.5, K 0.4), 5 mm aluminium (heatsink, holes 2.5 laser, tap M3 by hand,
   Scoopi chose this on purpose, so check_dxf warns on it).
@@ -41,13 +42,16 @@ Pedal assist only (Danish pedelec rules: 250 W, 25 km/h). Turbo is for private l
 - Heatsink 80 x 60, holes at +-34 / +-24 from its centre; front wall window 56 x 36.
 - Light pods: M4 at 250 and 290 mm from the rear, 8 mm wire hole at 270, 54 mm up. Tail light slot 140 x 10, M3 at +-77.
 - Belt centre distance 129.9 mm (swing arm slot 129.8 +-4).
+- Motor (measured 2026-12-09): boss 32 mm, plate holes 86 x 80 centre to centre. Pivot bushing 40 OD / 32.1 ID / 14 long.
+- 2-part arm (2026-12-09): arm_inner on the bushing, swing_arm 41 mm out (outside the motor pulley), 2 M6 spacers 28 mm behind the pivot. See kit/ARM_ASSEMBLY.md.
 
 ## Open questions (ask Scoopi before deciding)
 - Makita adapter hole pattern (AliExpress part not arrived). Floor slots give +-6 mm.
 - How far a Makita battery must slide before it lifts off. The 2 battery rows touch end to end, so there may be no room. May need a new layout.
-- MY1016 motor bracket hole pattern (motor_hanger has slots for 78-106 mm square patterns).
-- Test swing_arm, park_lever and park_link in PLA on the bike first (spring anchor and park pivot moved 18 mm on 2026-12-09).
+- Test swing_arm, arm_inner, park_lever and park_link in PLA (`make_pla_test.py` -> `dxf/pla_test/`) on the bike first (spring anchor and park pivot moved 18 mm on 2026-12-09).
 
 ## Rules
 - Never weaken safety: brake cut, fuse rated >= 58 V DC (now a 30 A 1000 V PV fuse), TO-220 insulation kit on the MOSFET.
+- Makita packs don't stop themselves when empty: controller cuts at 32 V (16 V per pack). Always 4 packs with the same charge.
+- Light pods: 22 ohm 3 W resistor, so the code runs them at PWM 150/255. Don't raise it without a bigger resistor.
 - After changing a shared number, update DXF, prints and the 3D model together, then run `check_dxf.py` and look at the 3D model.

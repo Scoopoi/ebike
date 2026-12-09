@@ -24,9 +24,9 @@ BOX = dict(x0=-200, x1=110, z=85, y0=RACK_Y + RAIL_D / 2 + 2, h=115)
 MOTOR = np.array([180.0, 415.0])  # motor shaft
 BRACKET = 115                     # square motor plate (stuck on motor)
 MOTOR_R, MOTOR_L = 54, 100
-PD20, PD40 = 20 * 3 / np.pi, 48 * 3 / np.pi
-BELT_L = 363
-# belt centre distance for 20T/40T on 363 mm belt
+PD20, PD40 = 22 * 3 / np.pi, 48 * 3 / np.pi   # names kept: PD20 = motor pulley (22T HTD3M), PD40 = roller pulley (48T)
+BELT_L = 366
+# belt centre distance for 22T/48T on 366 mm belt
 C = 130.0
 for _ in range(50):
     C = (BELT_L - np.pi * (PD20 + PD40) / 2 - (PD40 - PD20) ** 2 / (4 * C)) / 2

@@ -16,10 +16,9 @@ Folders:
 
 ## 1. Measure first (2 things I could not see)
 
-1. **Motor bracket boss Ø** (the round part around the shaft). The swing arm turns on a bushing on it.
-   Set `PIVOT_OD` in `dxf/make_dxf.py` = bushing outside Ø (default 35 mm), run `python make_dxf.py`.
-2. **Bracket slot spacing.** The hanger has long slots for 78–106 mm square patterns. Hold a paper print of
-   `motor_hanger.dxf` (print at 100 %) on the bracket before cutting.
+1. **Motor boss Ø: measured 32 mm.** The bushing is ID 32.1, OD 40 (`PIVOT_OD`), and the swing arm turns on it.
+2. **Motor plate holes: measured 86 x 80 mm** centre to centre (`MOTOR_HOLES`). Hold the 1:1 print
+   `dxf/cut_now/motor_hanger_1to1.pdf` (print at 100 %) on the motor plate before cutting.
 
 Also: print the swing arm, park lever and link in PLA first and test them on the bike. Cheap, and you find mistakes before steel.
 
@@ -32,7 +31,8 @@ Layers: `CUT` = cut, `BEND` = bend line (do not cut), `DRILL` = centre marks to 
 | bike_tab | 4 | 4 mm steel | M5 slot on eyelet / lock boss, 6 mm hole for quick pin |
 | strut_eye | 12 | 4 mm steel | 8 on strut ends, 4 welded on rails as hinge lugs |
 | motor_hanger | 1 | 4 mm steel | Top edge welds to front cross tube + rails |
-| swing_arm | 1 | 4 mm steel | Slot at roller = belt tension ±4 mm |
+| swing_arm | 1 | 4 mm steel | Outer arm plate. Slot at roller = belt tension ±4 mm |
+| arm_inner | 1 | 4 mm steel | Inner arm plate, turns on the bushing. See `ARM_ASSEMBLY.md` |
 | park_lever | 1 | 4 mm steel | |
 | park_link | 1 | 4 mm steel | Test length with a printed one |
 | latch_plate | 4 | 4 mm steel | Weld under rails, latch keeper rivets on |
@@ -59,7 +59,7 @@ Box outside: 310 x 170 x 115 mm. With light pods: 214 mm wide.
 | Cross tube | 4 | 20×2 mm tube | 100 mm (fish-mouth both ends, 120 mm centres) |
 | Rear strut | 2 | 12×1.5 mm tube | about 486 mm hole-to-hole. Tack, test, then weld |
 | Front strut | 2 | 12×1.5 mm tube | about 259 mm hole-to-hole |
-| Pivot bushing | 1 | CNC turned steel | OD = `PIVOT_OD`, ID = boss Ø + 0.1, 12 mm long, weld to hanger |
+| Pivot bushing | 1 | CNC turned steel | OD 40 (`PIVOT_OD`), ID 32.1 (boss 32 + 0.1), 14 mm long, circlip groove, weld to hanger. See `ARM_ASSEMBLY.md` |
 | Rubber bumpers | 2 | 25 mm rubber | Rail rear ends |
 
 Slot the strut tube ends, push a strut_eye in, weld. Hinge at the top: M6 bolt + nylock through rail lug and strut eye (snug, it must still fold).
@@ -82,8 +82,11 @@ Use an ESP32 board with a **WROOM** module (not WROVER: it uses pins 16/17 for m
 
 What it does: no throttle, everything is pedal controlled. Normal = pedal assist up to 250 W, fades out 23→25 km/h.
 Turbo = red switch, pedal assist with full power (knob sets it), no limit, 1 s soft start, **private land only**. Turbo needs the switch OFF at power-up.
-Brakes cut the motor in hardware and software. Heatsink: less power from 80 °C, off at 100 °C. Battery: less power under 31 V, off at 30 V.
-Lights: red tail always on, brake = 3 flashes then bright. White pods on when dark. Bluetooth: works with normal bike apps (speed/cadence) + the own app.
+Brakes cut the motor in hardware and software. Heatsink: less power from 80 °C, off at 100 °C. Battery: less power under 33 V, off at 32 V.
+Turbo motor guard: about 1 min over the motor rating, then it holds 14 A until the motor cools.
+If the code freezes for 1 s, the ESP32 restarts and the motor stops.
+**Batteries: always use 4 packs with the same charge (charge them together).** Makita packs do not stop by themselves when empty; the controller stops at 16 V per pack.
+Lights: white pods run at ~60 % in code (22 Ω resistor would get too hot at 100 %). Red tail always on, brake = 3 flashes then bright. White pods on when dark. Bluetooth: works with normal bike apps (speed/cadence) + the own app.
 
 I could only check the code for typing errors here, not run it on a real ESP32. So test step by step.
 

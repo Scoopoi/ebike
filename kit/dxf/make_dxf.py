@@ -2,8 +2,10 @@
 Layers: CUT = cut lines, BEND = bend lines (do not cut), INFO = part name text (turn off before cutting)."""
 import math, ezdxf
 
-PIVOT_OD   = 35.0   # OD of the pivot bushing on the motor hanger (arm turns on it). MEASURE your boss, make bushing to fit.
-BELT_C     = 129.8  # motor shaft -> roller axle, 20T/48T HTD3M with 363 mm belt
+BOSS_D     = 32.0   # round boss around the motor shaft (measured 2026-12-09)
+PIVOT_OD   = 40.0   # OD of the pivot bushing (ID = BOSS_D + 0.1, 4 mm wall). The swing arm turns on it
+MOTOR_HOLES = (86.0, 80.0)  # motor plate bolt pattern, centre to centre (measured 2026-12-09). Its own slots give extra play
+BELT_C     = 129.8  # motor shaft -> roller axle, 22T/48T HTD3M with 366 mm belt
 ROLLER_AX  = 12.2   # PU wheel axle hole (12 mm bolt)
 PIN        = 6.2    # 6 mm quick pins and M6 hinge bolts
 M5, M4, M3 = 5.5, 4.4, 3.4
@@ -42,20 +44,49 @@ def eye(m, ox, oy):             # x12, 4 mm steel. 8 strut-end eyes + 4 hinge lu
                             format='xyseb', close=True, dxfattribs={'layer': 'CUT'}); hole(m, ox+21, oy+r, PIN)
     return 30, 18
 def motor_hanger(m, ox, oy):    # x1, 4 mm steel. Top edge welds to the front cross tube + both rails
-    rrect(m, ox, oy, 140, 135, 6); cx, cy = ox+70, oy+135-65
-    hole(m, cx, cy, PIVOT_OD - 8)  # shaft clearance inside the bushing
-    for k in range(4):
-        a = math.radians(45+90*k); slot(m, cx+55*math.cos(a), cy+55*math.sin(a), cx+75*math.cos(a), cy+75*math.sin(a), 6.6)
-    hole(m, ox+38, oy+20, M5)      # spring anchor (clear of the motor slots)
-    hole(m, ox+102, oy+20, PIN)    # park lever pivot (clear of the motor slots)
-    return 140, 135
-def swing_arm(m, ox, oy):       # x1, 4 mm steel. Pivot on the bushing, roller axle in the slot (belt tension)
-    c1 = (ox+32, oy+32); c2 = (ox+32+BELT_C, oy+32)
-    hull2(m, c1, 32, c2, 18); hole(m, *c1, PIVOT_OD + 0.2)
+    HW = 55                        # half width. Roller tyre edge is 67 mm from the motor centre (63 with the belt slot), so 55 leaves ~8 mm
+    rrect(m, ox, oy, 2*HW, 135, 6); cx, cy = ox+HW, oy+135-65
+    hole(m, cx, cy, BOSS_D + 1)    # clears the motor boss; the bushing is welded around this hole
+    for sx in (-1, 1):
+        for sy in (-1, 1): hole(m, cx+sx*MOTOR_HOLES[0]/2, cy+sy*MOTOR_HOLES[1]/2, 6.6)   # M6 to the motor plate slots
+    hole(m, cx-32, oy+20, M5)      # spring anchor (clear of the motor holes)
+    hole(m, cx+32, oy+20, PIN)     # park lever pivot (clear of the motor holes)
+    return 2*HW, 135
+# 2-part arm: the outer plate (swing_arm) sits outside the motor pulley, ~41 mm from the motor plate, and holds the roller.
+# The inner plate (arm_inner) turns on the short bushing. 2 spacers join them BEHIND the pivot, away from the belt.
+SPACER_R, SPACER_A = 33.0, 135.0   # spacer bolts: radius from the pivot, +-angle from the arm line (0 deg = towards the roller)
+def spacer_pts(c):
+    a = math.radians(SPACER_A); return [(c[0]+SPACER_R*math.cos(a), c[1]+s*SPACER_R*math.sin(a)) for s in (1, -1)]
+
+def hull_circles(m, circles, seg=2.0):
+    """closed outline = convex hull of circles [(x, y, r)], as a polyline with ~seg degree steps"""
+    pts = [(x+r*math.cos(math.radians(a)), y+r*math.sin(math.radians(a))) for x, y, r in circles for a in [i*seg for i in range(int(360/seg))]]
+    pts = sorted(set((round(px, 4), round(py, 4)) for px, py in pts))
+    def half(P):
+        h = []
+        for p in P:
+            while len(h) >= 2 and (h[-1][0]-h[-2][0])*(p[1]-h[-2][1]) - (h[-1][1]-h[-2][1])*(p[0]-h[-2][0]) <= 0: h.pop()
+            h.append(p)
+        return h
+    lo, up = half(pts), half(pts[::-1])
+    m.add_lwpolyline(lo[:-1] + up[:-1], close=True, dxfattribs={'layer': 'CUT'})
+
+def arm_inner(m, ox, oy):       # x1, 4 mm steel. Turns on the 40 mm bushing, held by a DIN 471 circlip
+    c = (ox+42, oy+42)
+    hull_circles(m, [(*c, 30)] + [(x, y, 9) for x, y in spacer_pts(c)])
+    hole(m, *c, PIVOT_OD + 0.2)
+    for x, y in spacer_pts(c): hole(m, x, y, PIN)   # countersink 90 deg to 12.5 mm on the HANGER side (by hand): flat-head M6 sits flush
+    return 72, 84
+
+def swing_arm(m, ox, oy):       # x1, 4 mm steel. Outer plate: roller axle in the slot (belt tension), spacers to arm_inner
+    c1 = (ox+42, oy+42); c2 = (ox+42+BELT_C, oy+42)
+    hull_circles(m, [(*c1, 30), (*c2, 18)] + [(x, y, 9) for x, y in spacer_pts(c1)])
+    hole(m, *c1, 24)               # clearance for the motor shaft end / pulley nut (the arm does NOT turn on this hole)
+    for x, y in spacer_pts(c1): hole(m, x, y, PIN)
     slot(m, c2[0]-4, c2[1], c2[0]+4, c2[1], ROLLER_AX)
     hole(m, c1[0]+70, c1[1], M5)   # spring hook
     hole(m, c1[0]+100, c1[1], PIN) # park lever link
-    return BELT_C + 64, 64
+    return BELT_C + 72, 84
 def park_lever(m, ox, oy):      # x1, 4 mm steel
     c1 = (ox+10, oy+10); c2 = (ox+100, oy+10); hull2(m, c1, 10, c2, 8)
     hole(m, *c1, PIN); hole(m, c1[0]+22, c1[1], PIN); return 118, 20
@@ -85,10 +116,10 @@ def splash_tray(m, ox, oy):     # x1, 1.5 mm aluminium. Bend the 10 mm front lip
     return 200, 95
 
 def latch_plate(m, ox, oy):     # x4, 4 mm steel. Weld under the rails, latch hook rivets on
-    rrect(m, ox, oy, 32, 16, 3); hole(m, ox+7.5, oy+8, 4.2); hole(m, ox+24.5, oy+8, 4.2); return 32, 16   # TK4001-2 keeper: 2x 4 mm holes, 17 mm apart
+    rrect(m, ox, oy, 32, 16, 3); hole(m, ox+7.5, oy+8, 4.2); hole(m, ox+24.5, oy+8, 4.2); return 32, 16   # TK4001-2 keeper: 2x 4 mm holes, 17 mm apart (checked on the seller drawing 2026-12-09)
 
 PARTS = [('bike_tab', bike_tab, 4, '4 mm steel'), ('strut_eye', eye, 12, '4 mm steel'), ('motor_hanger', motor_hanger, 1, '4 mm steel'),
-         ('swing_arm', swing_arm, 1, '4 mm steel'), ('park_lever', park_lever, 1, '4 mm steel'), ('park_link', park_link, 1, '4 mm steel'),
+         ('swing_arm', swing_arm, 1, '4 mm steel'), ('arm_inner', arm_inner, 1, '4 mm steel'), ('park_lever', park_lever, 1, '4 mm steel'), ('park_link', park_link, 1, '4 mm steel'),
          ('heatsink', heatsink, 1, '5 mm aluminium'), ('splash_tray', splash_tray, 1, '1.5 mm aluminium 5754'), ('latch_plate', latch_plate, 4, '4 mm steel')]
 
 def new():
