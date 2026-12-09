@@ -15,15 +15,17 @@ def loops(fn):
         if len(pts) > 2: out.append(pts)
     return out
 
-def area(p): return abs(sum(a[0]*b[1] - b[0]*a[1] for a, b in zip(p, p[1:] + p[:1]))) / 2
+def sarea(p): return sum(a[0]*b[1] - b[0]*a[1] for a, b in zip(p, p[1:] + p[:1])) / 2
+def area(p): return abs(sarea(p))
+def ccw(p): return p if sarea(p) > 0 else p[::-1]   # manifold drops clockwise loops, so every loop must be counter-clockwise
 
 if __name__ == '__main__':
     os.makedirs('pla_test', exist_ok=True)
     for n in PARTS:
         L = sorted(loops(f'{n}.dxf'), key=area, reverse=True)
-        body = Manifold.extrude(CrossSection([L[0]]), T)
+        body = Manifold.extrude(CrossSection([ccw(L[0])]), T)
         for h in L[1:]:
-            body -= Manifold.extrude(CrossSection([h]), T + 2).translate([0, 0, -1])
+            body -= Manifold.extrude(CrossSection([ccw(h)]), T + 2).translate([0, 0, -1])
         mesh = body.to_mesh()
         import numpy as np
         v = np.array(mesh.vert_properties)[:, :3]; f = np.array(mesh.tri_verts)
