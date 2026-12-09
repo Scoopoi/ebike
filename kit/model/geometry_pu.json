@@ -1,0 +1,152 @@
+{
+ "R_TIRE": 339,
+ "W_TIRE": 28,
+ "R_FEND": 339,
+ "BB": [
+  434.0,
+  -70.0
+ ],
+ "SS_JOINT": [
+  290.92,
+  398.44
+ ],
+ "TT_JOINT": [
+  279.24,
+  436.68
+ ],
+ "CLAMP": [
+  229.60000000000002,
+  599.1999999999999
+ ],
+ "SADDLE_BOTTOM_Y": 619,
+ "SADDLE_REAR_X": 129.60000000000002,
+ "BOSS": [
+  160.00600000000003,
+  219.14200000000002
+ ],
+ "EYELET": [
+  -12.0,
+  22.0
+ ],
+ "RACK_Y": 470,
+ "RAIL_Z": 60,
+ "RAIL_D": 20,
+ "RACK_X": [
+  -250,
+  115
+ ],
+ "BOX": {
+  "x0": -200,
+  "x1": 110,
+  "z": 85,
+  "y0": 482.0,
+  "h": 115
+ },
+ "MOTOR": [
+  180.0,
+  415.0
+ ],
+ "BRACKET": 115,
+ "MOTOR_R": 54,
+ "MOTOR_L": 100,
+ "PD20": 19.098593171027442,
+ "PD40": 45.83662361046586,
+ "C": 129.81157693262656,
+ "R_ROLL": 62.5,
+ "ROLL": [
+  51.27856846089121,
+  398.21195162451073
+ ],
+ "FS_TOP": [
+  95.0,
+  470.0
+ ],
+ "RS_TOP": [
+  -200.0,
+  470.0
+ ],
+ "U": [
+  -0.292,
+  0.956
+ ],
+ "checks": [
+  {
+   "name": "Motor plate vs tire",
+   "gap_mm": 41.4,
+   "need_mm": 15,
+   "ok": true
+  },
+  {
+   "name": "Motor plate vs seat tube",
+   "gap_mm": 14.8,
+   "need_mm": 10,
+   "ok": true
+  },
+  {
+   "name": "Motor body vs seat stays",
+   "gap_mm": 114.5,
+   "need_mm": 20,
+   "ok": true
+  },
+  {
+   "name": "Motor body vs rail ends (x)",
+   "gap_mm": 11.0,
+   "need_mm": 8,
+   "ok": true
+  },
+  {
+   "name": "Roller top vs battery box floor",
+   "gap_mm": 21.3,
+   "need_mm": 20,
+   "ok": true
+  },
+  {
+   "name": "Roller vs tire (should touch, ~0)",
+   "gap_mm": 0.0,
+   "need_mm": 0,
+   "ok": true
+  },
+  {
+   "name": "Battery box vs saddle (box front behind saddle rear)",
+   "gap_mm": 19.6,
+   "need_mm": 10,
+   "ok": true
+  },
+  {
+   "name": "Battery box top vs saddle bottom (height)",
+   "gap_mm": 22.0,
+   "need_mm": 15,
+   "ok": true
+  },
+  {
+   "name": "Rack rail vs tire top",
+   "gap_mm": 121.0,
+   "need_mm": 60,
+   "ok": true
+  },
+  {
+   "name": "Front strut vs motor body",
+   "gap_mm": 14.5,
+   "need_mm": 10,
+   "ok": true
+  },
+  {
+   "name": "Struts outside tire width (z)",
+   "gap_mm": 29.0,
+   "need_mm": 10,
+   "ok": true
+  },
+  {
+   "name": "Rear strut vs roller brake fin (z)",
+   "gap_mm": 16.0,
+   "need_mm": 10,
+   "ok": true
+  },
+  {
+   "name": "Motor plate vs top tube/seat tube joint",
+   "gap_mm": 39.0,
+   "need_mm": 10,
+   "ok": true
+  }
+ ]
+}
