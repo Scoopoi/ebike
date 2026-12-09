@@ -75,7 +75,7 @@ def arm_inner(m, ox, oy):       # x1, 4 mm steel. Turns on the 40 mm bushing, he
     c = (ox+42, oy+42)
     hull_circles(m, [(*c, 30)] + [(x, y, 9) for x, y in spacer_pts(c)])
     hole(m, *c, PIVOT_OD + 0.2)
-    for x, y in spacer_pts(c): hole(m, x, y, PIN)
+    for x, y in spacer_pts(c): hole(m, x, y, PIN)   # countersink 90 deg to 12.5 mm on the HANGER side (by hand): flat-head M6 sits flush
     return 72, 84
 
 def swing_arm(m, ox, oy):       # x1, 4 mm steel. Outer plate: roller axle in the slot (belt tension), spacers to arm_inner

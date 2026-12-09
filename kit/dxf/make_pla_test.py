@@ -1,6 +1,7 @@
 """PLA test copies of the moving parts, same shape as the laser DXF, 4 mm thick.  python make_pla_test.py
 Writes pla_test/<part>.stl. Print them, bolt them on the bike, check the swing and the park lever before cutting steel."""
-import os, ezdxf
+import os, math, ezdxf
+import make_dxf as D
 from ezdxf import path as P
 from manifold3d import CrossSection, Manifold
 
@@ -26,6 +27,10 @@ if __name__ == '__main__':
         body = Manifold.extrude(CrossSection([ccw(L[0])]), T)
         for h in L[1:]:
             body -= Manifold.extrude(CrossSection([ccw(h)]), T + 2).translate([0, 0, -1])
+        if n == 'arm_inner':   # 90 deg countersink, 12.5 mm, on the hanger side (z = 0) for the DIN 7991 M6 spacer screws
+            c = (42, 42)
+            for x, y in D.spacer_pts(c):
+                body -= Manifold.cylinder(6.25 - 3.1 + 0.01, 6.25, 3.1, 48).translate([x, y, -0.01])
         mesh = body.to_mesh()
         import numpy as np
         v = np.array(mesh.vert_properties)[:, :3]; f = np.array(mesh.tri_verts)
