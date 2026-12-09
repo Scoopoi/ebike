@@ -85,7 +85,7 @@ def splash_tray(m, ox, oy):     # x1, 1.5 mm aluminium. Bend the 10 mm front lip
     return 200, 95
 
 def latch_plate(m, ox, oy):     # x4, 4 mm steel. Weld under the rails, latch hook rivets on
-    rrect(m, ox, oy, 32, 16, 3); hole(m, ox+7.5, oy+8, 4.2); hole(m, ox+24.5, oy+8, 4.2); return 32, 16   # TK4001-2 keeper: 2x 4 mm holes, 17 mm apart
+    rrect(m, ox, oy, 32, 16, 3); hole(m, ox+7.5, oy+8, 4.2); hole(m, ox+24.5, oy+8, 4.2); return 32, 16   # TK4001-2 keeper: 2x 4 mm holes, 17 mm apart (checked on the seller drawing 2026-12-09)
 
 PARTS = [('bike_tab', bike_tab, 4, '4 mm steel'), ('strut_eye', eye, 12, '4 mm steel'), ('motor_hanger', motor_hanger, 1, '4 mm steel'),
          ('swing_arm', swing_arm, 1, '4 mm steel'), ('park_lever', park_lever, 1, '4 mm steel'), ('park_link', park_link, 1, '4 mm steel'),
