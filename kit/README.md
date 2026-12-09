@@ -16,10 +16,9 @@ Folders:
 
 ## 1. Measure first (2 things I could not see)
 
-1. **Motor bracket boss Ø** (the round part around the shaft). The swing arm turns on a bushing on it.
-   Set `PIVOT_OD` in `dxf/make_dxf.py` = bushing outside Ø (default 35 mm), run `python make_dxf.py`.
-2. **Bracket slot spacing.** The hanger has long slots for 78–106 mm square patterns. Hold a paper print of
-   `motor_hanger.dxf` (print at 100 %) on the bracket before cutting.
+1. **Motor boss Ø: measured 32 mm.** The bushing is ID 32.1, OD 40 (`PIVOT_OD`), and the swing arm turns on it.
+2. **Motor plate holes: measured 86 x 80 mm** centre to centre (`MOTOR_HOLES`). Hold the 1:1 print
+   `dxf/cut_now/motor_hanger_1to1.pdf` (print at 100 %) on the motor plate before cutting.
 
 Also: print the swing arm, park lever and link in PLA first and test them on the bike. Cheap, and you find mistakes before steel.
 
@@ -59,7 +58,7 @@ Box outside: 310 x 170 x 115 mm. With light pods: 214 mm wide.
 | Cross tube | 4 | 20×2 mm tube | 100 mm (fish-mouth both ends, 120 mm centres) |
 | Rear strut | 2 | 12×1.5 mm tube | about 486 mm hole-to-hole. Tack, test, then weld |
 | Front strut | 2 | 12×1.5 mm tube | about 259 mm hole-to-hole |
-| Pivot bushing | 1 | CNC turned steel | OD = `PIVOT_OD`, ID = boss Ø + 0.1, 12 mm long, weld to hanger |
+| Pivot bushing | 1 | CNC turned steel | OD 40 (`PIVOT_OD`), ID 32.1 (boss 32 + 0.1), 12 mm long, weld to hanger |
 | Rubber bumpers | 2 | 25 mm rubber | Rail rear ends |
 
 Slot the strut tube ends, push a strut_eye in, weld. Hinge at the top: M6 bolt + nylock through rail lug and strut eye (snug, it must still fold).

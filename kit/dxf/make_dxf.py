@@ -2,7 +2,9 @@
 Layers: CUT = cut lines, BEND = bend lines (do not cut), INFO = part name text (turn off before cutting)."""
 import math, ezdxf
 
-PIVOT_OD   = 35.0   # OD of the pivot bushing on the motor hanger (arm turns on it). MEASURE your boss, make bushing to fit.
+BOSS_D     = 32.0   # round boss around the motor shaft (measured 2026-12-09)
+PIVOT_OD   = 40.0   # OD of the pivot bushing (ID = BOSS_D + 0.1, 4 mm wall). The swing arm turns on it
+MOTOR_HOLES = (86.0, 80.0)  # motor plate bolt pattern, centre to centre (measured 2026-12-09). Its own slots give extra play
 BELT_C     = 129.8  # motor shaft -> roller axle, 22T/48T HTD3M with 366 mm belt
 ROLLER_AX  = 12.2   # PU wheel axle hole (12 mm bolt)
 PIN        = 6.2    # 6 mm quick pins and M6 hinge bolts
@@ -43,9 +45,9 @@ def eye(m, ox, oy):             # x12, 4 mm steel. 8 strut-end eyes + 4 hinge lu
     return 30, 18
 def motor_hanger(m, ox, oy):    # x1, 4 mm steel. Top edge welds to the front cross tube + both rails
     rrect(m, ox, oy, 140, 135, 6); cx, cy = ox+70, oy+135-65
-    hole(m, cx, cy, PIVOT_OD - 8)  # shaft clearance inside the bushing
-    for k in range(4):
-        a = math.radians(45+90*k); slot(m, cx+55*math.cos(a), cy+55*math.sin(a), cx+75*math.cos(a), cy+75*math.sin(a), 6.6)
+    hole(m, cx, cy, BOSS_D + 1)    # clears the motor boss; the bushing is welded around this hole
+    for sx in (-1, 1):
+        for sy in (-1, 1): hole(m, cx+sx*MOTOR_HOLES[0]/2, cy+sy*MOTOR_HOLES[1]/2, 6.6)   # M6 to the motor plate slots
     hole(m, ox+38, oy+20, M5)      # spring anchor (clear of the motor slots)
     hole(m, ox+102, oy+20, PIN)    # park lever pivot (clear of the motor slots)
     return 140, 135

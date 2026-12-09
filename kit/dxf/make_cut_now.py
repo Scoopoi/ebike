@@ -3,8 +3,8 @@ Writes one DXF per material into cut_now/ (layers CUT and BEND only, no text) + 
 Run after make_dxf.py:  python make_cut_now.py
 
 Waiting (do NOT cut yet, see CUT_LIST.md):
-  motor_hanger  - MY1016 bracket hole pattern + boss size (PIVOT_OD) not measured
   swing_arm, park_lever, park_link - test in PLA on the bike first
+  (motor_hanger: check the 1:1 paper print motor_hanger_1to1.pdf on the motor before cutting)
   box parts     - Makita adapter holes + battery slide-out room not known, box layout may change
 """
 import os, ezdxf
@@ -12,7 +12,7 @@ import make_dxf as P
 
 GAP = 8
 SETS = {   # file name -> (thickness for check_dxf, [(part, function, qty)])
-    'cut_now_4mm_steel':     (4,   [('bike_tab', P.bike_tab, 4), ('strut_eye', P.eye, 12), ('latch_plate', P.latch_plate, 4)]),
+    'cut_now_4mm_steel':     (4,   [('bike_tab', P.bike_tab, 4), ('strut_eye', P.eye, 12), ('latch_plate', P.latch_plate, 4), ('motor_hanger', P.motor_hanger, 1)]),
     'cut_now_5mm_aluminium': (5,   [('heatsink', P.heatsink, 1)]),
     'cut_now_1_5mm_aluminium_5754': (1.5, [('splash_tray', P.splash_tray, 1)]),
 }

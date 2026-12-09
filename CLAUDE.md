@@ -42,11 +42,11 @@ Pedal assist only (Danish pedelec rules: 250 W, 25 km/h). Turbo is for private l
 - Heatsink 80 x 60, holes at +-34 / +-24 from its centre; front wall window 56 x 36.
 - Light pods: M4 at 250 and 290 mm from the rear, 8 mm wire hole at 270, 54 mm up. Tail light slot 140 x 10, M3 at +-77.
 - Belt centre distance 129.9 mm (swing arm slot 129.8 +-4).
+- Motor (measured 2026-12-09): boss 32 mm, plate holes 86 x 80 centre to centre. Pivot bushing 40 OD / 32.1 ID.
 
 ## Open questions (ask Scoopi before deciding)
 - Makita adapter hole pattern (AliExpress part not arrived). Floor slots give +-6 mm.
 - How far a Makita battery must slide before it lifts off. The 2 battery rows touch end to end, so there may be no room. May need a new layout.
-- MY1016 motor bracket hole pattern (motor_hanger has slots for 78-106 mm square patterns).
 - Test swing_arm, park_lever and park_link in PLA on the bike first (spring anchor and park pivot moved 18 mm on 2026-12-09).
 
 ## Rules

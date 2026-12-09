@@ -9,7 +9,7 @@ Stainless A2 where it gets wet. Nylock = self-locking nut. Lengths assume the pa
 | Strut hinges on the rails | M6x20 + nylock + 2 washers | 4 |
 | Motor hanger to the motor bracket | M6x16 + nylock + washer (check bracket thickness) | 4 |
 | Roller axle (PU wheel 6201 bearings, 12 mm) | M12x60 bolt + nylock + 2 washers + spacer to line up the pulley | 1 |
-| Swing arm on the pivot bushing | DIN 471 circlip for the bushing OD (35 mm) – cut a groove on the lathe | 1 |
+| Swing arm on the pivot bushing | DIN 471 circlip for the bushing OD (40 mm) – cut a groove on the lathe | 1 |
 | 48T pulley to the PU wheel hub | The 4 bolts that held the old sprocket (maybe 5 mm longer) | 4 |
 | Spring ends | M5x20 + nylock (hanger hole + arm hole) | 2 |
 | Park lever pivot + link pins | M6x16 + nylock + washers | 3 |
