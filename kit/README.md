@@ -7,7 +7,6 @@ Folders:
 | `dxf/` | Laser files, one per part + `all_parts_sheet.dxf`. `make_dxf.py` makes them again if you change a number |
 | `esp32/ebike_controller/` | ESP32 code (Arduino IDE) |
 | `wiring/` | Wiring diagram (PNG + SVG) |
-| `app/` | Tracking app (put it online, open on the phone) |
 | `box_prints/` | Printed box parts: top panel, light pods (x2), tail diffuser |
 | `phone_mount/` | Phone mount for the A54 in its case |
 | `nfc/` | What to write on the NFC tags |
@@ -67,9 +66,10 @@ Slot the strut tube ends, push a strut_eye in, weld. Hinge at the top: M6 bolt +
 ## 4. Electronics
 
 See `wiring/wiring_diagram.png`. Parts on top of what you have:
-IRFB4110, TC4420, STPS30H100, 2× BAT54, INA181A2, 2 mΩ 3 W shunt (2512), 2× 470 µF 100 V + 1 µF film, XL7015 buck (60 V), small 5 V buck,
+IRFB4110, TC4420, MBR40100FCT (insulated TO-220, no pad needed), 2× BAT85, INA181A2, 2 mΩ 3 W shunt (2512), 2× 470 µF 100 V + 1 µF film, XL7015 buck (60 V), small 5 V buck,
 2× AO3400, DS18B20, LDR, resistors (1k, 10k, 10 Ω, 100k, 6.8k, 4.7k, 220 Ω, 100 Ω), XT90-S, XT60, 30 A fuse **rated 58 V DC or more**,
-8-pin waterproof plug, PAS sensor (12 magnets), speed sensor, 2 reed switches + 2 small 5 mm magnets (DIY brake sensors: magnet on the lever, reed on the lever body, closes when you pull. Cover the glass in heat-shrink), 4 cam latches, 4× 6 mm quick pins.
+GX16 8-pin plug, PAS sensor (A3144 hall + 12 magnets in a ring on the crank), speed sensor (A3144 + 1 magnet on a spoke), assist knob (Bourns 6639S 5k pot), 2 reed switches + 2 small 5 mm magnets (DIY brake sensors: magnet on the lever, reed on the lever body, closes when you pull. Cover the glass in heat-shrink), 4 TK4001-2 latches, 4× 6 mm quick pins (turned, see `BOLTS.md`).
+Everything with a link is in `../SHOPPING.md`.
 
 Use an ESP32 board with a **WROOM** module (not WROVER: it uses pins 16/17 for memory).
 
@@ -96,12 +96,12 @@ I could only check the code for typing errors here, not run it on a real ESP32. 
 
 ## 7. App
 
-1. Make a free GitHub account → new repo `ebike` → upload the 5 files in `app/`.
-2. Repo Settings → Pages → Deploy from branch `main`, folder `/root`. After a minute: `https://YOURNAME.github.io/ebike/`
+The app is the root of this repo (`index.html`, `sw.js`, `manifest.webmanifest`, 2 icons), not in `kit/`.
+1. Repo Settings → Pages → Deploy from branch `main`, folder `/ (root)`. After a minute: `https://scoopoi.github.io/ebike/`
    (Or your own server – it must be **https**, Bluetooth needs it.)
-3. On the A54 open the address in **Chrome** → menu → **Install app**.
-4. Tap **Connect to bike**, pick "E-Bike Scoopi". Settings → Demo mode lets you test with no bike.
-5. Auto-connect from the NFC tag: Chrome → `chrome://flags` → "Use the new permissions backend for Web Bluetooth" → Enabled.
+2. On the A54 open the address in **Chrome** → menu → **Install app**.
+3. Tap **Connect to bike**, pick "E-Bike Scoopi". Settings → Demo mode lets you test with no bike.
+4. Auto-connect from the NFC tag: Chrome → `chrome://flags` → "Use the new permissions backend for Web Bluetooth" → Enabled.
    Without it, it works too, but you tap Connect once.
 
 The app logs: speed, distance, time, avg/max, Wh used, Wh/km, Turbo time, GPS route (coloured by speed), GPX export.

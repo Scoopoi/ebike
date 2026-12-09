@@ -49,8 +49,21 @@ Prices in DKK for the variant named. Variant names are exactly as on the page.
 | Rivnuts | M4 | https://www.aliexpress.com/item/1005008709479920.html |
 | Cable gland | M20-12 10pcs Black | https://www.aliexpress.com/item/1005011904306733.html |
 
+## Still to buy (no link picked yet)
+| Part | What to get | Note |
+|---|---|---|
+| Motor | MY1016 36 V 350 W brushed (belt drive uses a 22T HTD3M pulley on its shaft) | Check the bracket hole pattern when it comes (hanger slots fit 78-106 mm squares) |
+| Assist knob | Bourns 6639S, 5k | Wiper to GPIO35, ends to 3V3 + GND |
+| Hair-pin clips | 4x for 6 mm pins | For the quick pins below |
+
+## Made from parts already in the cart
+- PAS sensor: 1 A3144 hall + 12 magnets (6x3) in a ring on the crank.
+- Speed sensor: 1 A3144 hall on the chain stay + 1 magnet on a spoke.
+- Brake sensors: 2 reed switches + 2 magnets.
+
 ## Not from AliExpress
 - ESP32 WROOM-32 DevKit (Scoopi gets it free). Not a C3.
 - PU roller: turn an alu hub at work (2x 6201, 4 tapped holes for the 48T pulley) with a 125 mm PU tyre.
+- 4x 6 mm quick pins: turn at work (grip ~10 mm, hole for a hair-pin clip). See `kit/BOLTS.md`.
 - Extension spring ~250 N (about 3 mm wire, ~20 mm OD): Biltema / Jem & Fix.
 - Wire, rivets, rivnuts, gland: check the company stock first.

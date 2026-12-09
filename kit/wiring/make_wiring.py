@@ -46,7 +46,7 @@ ln([(760, 269), (760, 380)], BLK, 4); dot(760, 340); tx(700, 345, 'Motor -', 12,
 ln([(900, 130), (900, 240)], RED, 3); ln([(900, 290), (900, 340), (760, 340)], BLK, 3)
 o.append('<polygon points="885,290 915,290 900,262" fill="#222"/><line x1="885" y1="260" x2="915" y2="260" stroke="#222" stroke-width="3"/>')
 ln([(900, 240), (900, 260)], RED, 3)
-tx(925, 272, 'Diode STPS30H100', 12); tx(925, 288, 'stripe to +BUS', 12, '#555'); tx(925, 304, 'on heatsink', 12, '#555')
+tx(925, 272, 'Diode MBR40100FCT', 12); tx(925, 288, 'middle pin to +BUS', 12, '#555'); tx(925, 304, 'on heatsink', 12, '#555')
 # mosfet
 box(720, 380, 80, 90, 'IRFB4110', ['D top', 'G left', 'S bottom'], BLK, '#f7f7f7'); tx(810, 430, 'on heatsink + DS18B20', 12, '#555')
 ln([(760, 470), (760, 520)], BLK, 4)
@@ -62,7 +62,7 @@ box(470, 380, 170, 110, 'TC4420 gate driver', ['VDD = 12 V (+1 µF, 100 nF)', 'I
 ln([(640, 430), (720, 425)], GRN, 2); tx(652, 420, '10 Ω', 11)
 ln([(470, 410), (420, 410)], GRN, 2); tx(330, 405, 'IN <- 1k <- GPIO25', 12, GRN)
 # brake diodes
-box(330, 425, 130, 60, 'Brake cut', ['2x BAT54 diodes:', 'IN -|>|- brake L / R'], RED, '#fff3f3')
+box(330, 425, 130, 60, 'Brake cut', ['2x BAT85 diodes:', 'IN -|>|- brake L / R'], RED, '#fff3f3')
 tx(330, 505, 'Brake pulls IN low = motor off,', 11, RED); tx(330, 520, 'even if the ESP32 crashes', 11, RED)
 
 # battery voltage divider -> GPIO33
@@ -90,7 +90,7 @@ pins = [
  ('GPIO36', 'Light sensor', 'LDR from 3V3 to pin, 10k from pin to GND'),
  ('GPIO27', 'PAS sensor', 'PAS hall (12 magnets): 5 V, GND, out -> pin, 10k to 3V3'),
  ('GPIO26', 'Speed sensor', 'Wheel hall: 5 V, GND, out -> pin, 10k to 3V3'),
- ('GPIO14', 'Brake L', 'Reed switch L (magnet on lever): pin <-> GND, + BAT54 to TC4420 IN, 10k to 3V3'),
+ ('GPIO14', 'Brake L', 'Reed switch L (magnet on lever): pin <-> GND, + BAT85 to TC4420 IN, 10k to 3V3'),
  ('GPIO13', 'Brake R', 'Reed switch R: same as left'),
  ('GPIO19', 'Turbo switch', 'Red covered switch: pin <-> GND (no resistor, internal pull-up)'),
  ('GPIO21', 'Turbo LED', 'pin -> 220 Ω -> LED in red switch -> GND'),
