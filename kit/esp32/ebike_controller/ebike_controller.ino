@@ -37,9 +37,10 @@ const int PIN_BRAKE_L  = 14;  // brake sensor, LOW = braking
 const int PIN_BRAKE_R  = 13;  // brake sensor, LOW = braking
 const int PIN_TURBO    = 19;  // red switch to GND, ON = LOW
 const int PIN_TEMP     = 4;   // DS18B20 (4.7k pull-up)
-const int PIN_WHITE    = 23;  // MOSFET -> 2 white light pods (12 V)
+const int PIN_WHITE    = 23;  // MOSFET -> 2 white light pods + front light (12 V, front via plug pins 8/3)
 const int PIN_TAIL     = 18;  // MOSFET -> red tail strip (12 V)
 const int PIN_TURBO_LED= 21;  // LED in the red switch
+const int PIN_STATUS   = 22;  // status LED in the top panel: on = ready, slow blink = low battery / derating, fast blink = fault
 
 // ---------------- settings ----------------
 const float WHEEL_MM_DEFAULT = 2136;   // 700x28C. Change in the app.
@@ -170,7 +171,7 @@ void setup() {
   pinMode(PIN_PWM, OUTPUT); digitalWrite(PIN_PWM, LOW);
   pwmSetup(PIN_PWM, 0, PWM_FREQ, PWM_BITS); pwmWrite(PIN_PWM, 0, 0);
   pwmSetup(PIN_WHITE, 1, 1000, 8); pwmSetup(PIN_TAIL, 2, 1000, 8);
-  pinMode(PIN_TURBO_LED, OUTPUT);
+  pinMode(PIN_TURBO_LED, OUTPUT); pinMode(PIN_STATUS, OUTPUT);
   pinMode(PIN_PAS, INPUT_PULLUP); pinMode(PIN_SPEED, INPUT_PULLUP);
   pinMode(PIN_BRAKE_L, INPUT_PULLUP); pinMode(PIN_BRAKE_R, INPUT_PULLUP); pinMode(PIN_TURBO, INPUT_PULLUP);
   analogReadResolution(12);
@@ -272,6 +273,11 @@ void loop() {
   int tail = 70;                                // always on, dim
   if (brakeLight) tail = (now - brakeStart < 450 && (now / 75) % 2) ? 0 : 255;   // 3 quick flashes, then solid
   pwmWrite(PIN_TAIL, 2, tail);
+
+  // --- status LED ---
+  bool fault = !tempOk || tempC >= T_OFF || battV < V_EMPTY;
+  bool st = fault ? (now / 125) % 2 : (derating ? (now / 500) % 2 : true);
+  digitalWrite(PIN_STATUS, st ? HIGH : LOW);
 
   // --- BLE + serial ---
   if (now - tBle > 250) { bleSend(); tBle = now; }
