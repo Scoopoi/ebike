@@ -364,7 +364,7 @@ const pods=[];[1,-1].forEach(s=>{const p=new THREE.Group();p.position.set(0,5.36
  const body=new THREE.Mesh(new THREE.ConeGeometry(0.24,1.13,36),mPod);body.rotation.z=Math.PI/2;body.position.x=0.565;body.scale.set(1,1,0.75);p.add(body);
  const lens=new THREE.Mesh(new THREE.CircleGeometry(0.24,32),glow(0xffffff,0.15));lens.rotation.y=Math.PI/2;lens.scale.set(0.8,1,1);lens.position.set(1.135,0,0);p.add(lens);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.255,0.018,8,32),mSilver);ring.rotation.y=Math.PI/2;ring.scale.set(0.8,1,1);ring.position.set(1.135,0,0);p.add(ring);
- pods.push({p,lens})});
+ /* printed pod is cut flat 4 mm from its axis and sits flat on the box side: cut the model the same way so it does not go into the box */[body,lens,ring].forEach(m=>{m.updateMatrix();const g=m.geometry.clone();g.applyMatrix4(m.matrix);m.geometry=g;m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.set(1,1,1);const a=g.attributes.position;for(let i=0;i<a.count;i++){if(a.getZ(i)*s<-0.04)a.setZ(i,-0.04*s)}a.needsUpdate=true;g.computeVertexNormals()});pods.push({p,lens})});
 TG('lights');
 /* light beams (night only) */
 const beamM=new THREE.MeshBasicMaterial({color:0xfff4d6,transparent:true,opacity:0.12,depthWrite:false,side:THREE.DoubleSide});
