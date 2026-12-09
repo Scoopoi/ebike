@@ -44,13 +44,14 @@ def eye(m, ox, oy):             # x12, 4 mm steel. 8 strut-end eyes + 4 hinge lu
                             format='xyseb', close=True, dxfattribs={'layer': 'CUT'}); hole(m, ox+21, oy+r, PIN)
     return 30, 18
 def motor_hanger(m, ox, oy):    # x1, 4 mm steel. Top edge welds to the front cross tube + both rails
-    rrect(m, ox, oy, 140, 135, 6); cx, cy = ox+70, oy+135-65
+    HW = 55                        # half width. Roller tyre edge is 67 mm from the motor centre (63 with the belt slot), so 55 leaves ~8 mm
+    rrect(m, ox, oy, 2*HW, 135, 6); cx, cy = ox+HW, oy+135-65
     hole(m, cx, cy, BOSS_D + 1)    # clears the motor boss; the bushing is welded around this hole
     for sx in (-1, 1):
         for sy in (-1, 1): hole(m, cx+sx*MOTOR_HOLES[0]/2, cy+sy*MOTOR_HOLES[1]/2, 6.6)   # M6 to the motor plate slots
-    hole(m, ox+38, oy+20, M5)      # spring anchor (clear of the motor slots)
-    hole(m, ox+102, oy+20, PIN)    # park lever pivot (clear of the motor slots)
-    return 140, 135
+    hole(m, cx-32, oy+20, M5)      # spring anchor (clear of the motor holes)
+    hole(m, cx+32, oy+20, PIN)     # park lever pivot (clear of the motor holes)
+    return 2*HW, 135
 def swing_arm(m, ox, oy):       # x1, 4 mm steel. Pivot on the bushing, roller axle in the slot (belt tension)
     c1 = (ox+32, oy+32); c2 = (ox+32+BELT_C, oy+32)
     hull2(m, c1, 32, c2, 18); hole(m, *c1, PIVOT_OD + 0.2)
