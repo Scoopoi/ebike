@@ -264,7 +264,7 @@ TG('motor');
 const RO=V(0.513,3.982,0);
 const armPiv=new THREE.Group();armPiv.position.copy(MO);kit.add(armPiv);const arm=new THREE.Group();arm.position.set(-MO.x,-MO.y,0);armPiv.add(arm);
 const ad=new THREE.Vector3().subVectors(MO,RO);const armP=bx((MO.x+RO.x)/2,(MO.y+RO.y)/2,0.43,ad.length()+0.3,0.22,0.04,mSteel,arm);armP.rotation.z=Math.atan2(ad.y,ad.x);
-zc(MO.x,MO.y,0.43,0.24,0.05,mSteel,arm,24);
+zc(MO.x,MO.y,0.43,0.24,0.05,mSteel,arm,24);/* 2-part arm: arm_inner on the bushing + 2 spacers behind the pivot */zc(MO.x,MO.y,0.11,0.30,0.04,mSteel,arm,24);zc(MO.x,MO.y,0.11,0.2,0.14,mSilver,kit,24);{const u=ad.clone().normalize();[1,-1].forEach(s=>{const c=Math.cos(s*Math.PI/4),n=Math.sin(s*Math.PI/4);zc(MO.x+0.33*(u.x*c-u.y*n),MO.y+0.33*(u.x*n+u.y*c),0.27,0.05,0.28,mSilver,arm,12)})}
 const rrot=new THREE.Group();rrot.position.copy(RO);arm.add(rrot);
 zc(0,0,0.12,0.06,0.7,mSilver,rrot);zc(0,0,0,0.625,0.35,M(0xd9b93a,{metalness:0.05,roughness:0.6}),rrot,56);zc(0,0,0,0.475,0.36,mSilver,rrot,48);zc(0,0,0.185,0.16,0.02,mDark,rrot,24);zc(0,0,-0.185,0.16,0.02,mDark,rrot,24);
 for(let i=0;i<4;i++){const a=i*Math.PI/2+0.4;const h=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.05,6),mSilver);h.rotation.x=Math.PI/2;h.position.set(0.3*Math.cos(a),0.3*Math.sin(a),0.4);rrot.add(h)}

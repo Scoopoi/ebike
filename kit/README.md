@@ -31,7 +31,8 @@ Layers: `CUT` = cut, `BEND` = bend line (do not cut), `DRILL` = centre marks to 
 | bike_tab | 4 | 4 mm steel | M5 slot on eyelet / lock boss, 6 mm hole for quick pin |
 | strut_eye | 12 | 4 mm steel | 8 on strut ends, 4 welded on rails as hinge lugs |
 | motor_hanger | 1 | 4 mm steel | Top edge welds to front cross tube + rails |
-| swing_arm | 1 | 4 mm steel | Slot at roller = belt tension ±4 mm |
+| swing_arm | 1 | 4 mm steel | Outer arm plate. Slot at roller = belt tension ±4 mm |
+| arm_inner | 1 | 4 mm steel | Inner arm plate, turns on the bushing. See `ARM_ASSEMBLY.md` |
 | park_lever | 1 | 4 mm steel | |
 | park_link | 1 | 4 mm steel | Test length with a printed one |
 | latch_plate | 4 | 4 mm steel | Weld under rails, latch keeper rivets on |
@@ -58,7 +59,7 @@ Box outside: 310 x 170 x 115 mm. With light pods: 214 mm wide.
 | Cross tube | 4 | 20×2 mm tube | 100 mm (fish-mouth both ends, 120 mm centres) |
 | Rear strut | 2 | 12×1.5 mm tube | about 486 mm hole-to-hole. Tack, test, then weld |
 | Front strut | 2 | 12×1.5 mm tube | about 259 mm hole-to-hole |
-| Pivot bushing | 1 | CNC turned steel | OD 40 (`PIVOT_OD`), ID 32.1 (boss 32 + 0.1), 12 mm long, weld to hanger |
+| Pivot bushing | 1 | CNC turned steel | OD 40 (`PIVOT_OD`), ID 32.1 (boss 32 + 0.1), 14 mm long, circlip groove, weld to hanger. See `ARM_ASSEMBLY.md` |
 | Rubber bumpers | 2 | 25 mm rubber | Rail rear ends |
 
 Slot the strut tube ends, push a strut_eye in, weld. Hinge at the top: M6 bolt + nylock through rail lug and strut eye (snug, it must still fold).

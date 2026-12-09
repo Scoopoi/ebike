@@ -1,7 +1,7 @@
 import ezdxf, glob, math, sys
 from shapely.geometry import Polygon, Point, LineString
 from shapely.ops import unary_union
-T={'bike_tab':4,'strut_eye':4,'motor_hanger':4,'swing_arm':4,'park_lever':4,'park_link':4,'latch_plate':4,
+T={'bike_tab':4,'strut_eye':4,'motor_hanger':4,'swing_arm':4,'arm_inner':4,'park_lever':4,'park_link':4,'latch_plate':4,
    'heatsink':5,'splash_tray':1.5,'box_body':1.5,'box_front':1.5,'box_rear':1.5,'box_lid':1.5,'lid_bracket':1.5,
    'sheet_4mm_steel':4,'sheet_5mm_aluminium':5,'sheet_1_5mm_aluminium_5754':1.5,
    'cut_now_4mm_steel':4,'cut_now_5mm_aluminium':5,'cut_now_1_5mm_aluminium_5754':1.5}

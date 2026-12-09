@@ -8,11 +8,12 @@ Stainless A2 where it gets wet. Nylock = self-locking nut. Lengths assume the pa
 | Tabs to struts | 6 mm quick pins (turned) + hair-pin clip, grip ~10 mm | 4 |
 | Strut hinges on the rails | M6x20 + nylock + 2 washers | 4 |
 | Motor hanger to the motor bracket | M6x16 + nylock + washer (check bracket thickness) | 4 |
-| Roller axle (PU wheel 6201 bearings, 12 mm) | M12x60 bolt + nylock + 2 washers + spacer to line up the pulley | 1 |
-| Swing arm on the pivot bushing | DIN 471 circlip for the bushing OD (40 mm) – cut a groove on the lathe | 1 |
+| Roller axle (PU wheel 6201 bearings, 12 mm) | M12x80 **10.9** bolt + nylock + 2 washers + spacer to line up the pulley (see ARM_ASSEMBLY.md) | 1 |
+| arm_inner ↔ swing_arm | M6x50 + nylock + 2 washers + spacer tube Ø10 x 28 | 2 |
+| arm_inner on the pivot bushing | 2 thrust washers 40.5 x 1 + DIN 471 circlip 40 (groove Ø37.5, 10.2 mm from the hanger face) | 1 |
 | 48T pulley to the PU wheel hub | The 4 bolts that held the old sprocket (maybe 5 mm longer) | 4 |
-| Spring ends | M5x20 + nylock (hanger hole + arm hole) | 2 |
-| Park lever pivot + link pins | M6x16 + nylock + washers | 3 |
+| Spring ends | Arm: M5x20 + nylock. Hanger: M5x60 + ~36 mm stand-off tube + nylock | 2 |
+| Park lever pivot + link pins | Pivot: M6x60 + ~32 mm stand-off tube. Link pins: M6x16. Nylock + washers | 3 |
 | Splash tray to cross tubes | M4x10 + M4 rivnut in the tube | 4 |
 | Latch keepers (TK4001-2) to latch plates | 4 mm pop rivets | 8 |
 | Latch bodies to box floor | M5x10 + nylock (2x 6 mm holes, 17 mm apart) | 8 |

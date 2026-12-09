@@ -16,7 +16,8 @@ Made by `make_cut_now.py` from `make_dxf.py`. Checked with `check_dxf.py`.
 ## Wait – do NOT cut yet
 | Part | Material | Qty | Waiting for |
 |---|---|---|---|
-| swing_arm | 4 mm steel | 1 | PLA test on the bike first. Pivot hole 40.2 mm for the 40 mm bushing |
+| swing_arm | 4 mm steel | 1 | PLA test first (`pla_test/swing_arm.stl`). Outer arm plate, see `kit/ARM_ASSEMBLY.md` |
+| arm_inner | 4 mm steel | 1 | PLA test first (`pla_test/arm_inner.stl`). Turns on the 40 mm bushing |
 | park_lever | 4 mm steel | 1 | PLA test on the bike first |
 | park_link | 4 mm steel | 1 | PLA test on the bike first (check the length) |
 | box_body, box_front, box_rear, box_lid | 1.5 mm aluminium 5754 | 1 each | The Makita adapters (hole pattern) and the slide-out test. The box layout may change |

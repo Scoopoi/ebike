@@ -3,7 +3,7 @@ Writes one DXF per material into cut_now/ (layers CUT and BEND only, no text) + 
 Run after make_dxf.py:  python make_cut_now.py
 
 Waiting (do NOT cut yet, see CUT_LIST.md):
-  swing_arm, park_lever, park_link - test in PLA on the bike first
+  swing_arm, arm_inner, park_lever, park_link - test in PLA on the bike first (make_pla_test.py)
   (motor_hanger: check the 1:1 paper print motor_hanger_1to1.pdf on the motor before cutting)
   box parts     - Makita adapter holes + battery slide-out room not known, box layout may change
 """
