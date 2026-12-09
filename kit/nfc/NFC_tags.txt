@@ -1,0 +1,26 @@
+NFC TAGS  (write with NFC Tools Pro on your Galaxy A54)
+=======================================================
+
+First put the app online (see README, step "App"). You get an address like:
+    https://YOURNAME.github.io/ebike/
+Replace that address below with yours.
+
+TAG 1 - in the phone holder  (opens the app, connects to the bike, starts a ride)
+  NFC Tools Pro -> Write -> Add a record -> URL / URI
+     https://YOURNAME.github.io/ebike/?nfc=1
+  Write -> hold the tag on the back of the phone.
+
+TAG 2 - on the battery box  (saves the ride you are on and starts a new one)
+  NFC Tools Pro -> Write -> Add a record -> URL / URI
+     https://YOURNAME.github.io/ebike/?ride=new
+  Write -> hold the tag on the back of the phone.
+
+TIPS
+- Any tag type works (NTAG213/215/216). The address is only about 45 bytes.
+- Install the app first: open the address in Chrome -> menu (3 dots) -> "Add to home screen" / "Install app".
+  Then the tag opens the installed app, not a browser tab.
+- Phone holder: the A54 NFC spot is in the middle of the back, a bit above centre. Put the tag there,
+  under the phone, not on metal. A metal plate under the tag stops it working (use an "on-metal" tag or 3 mm plastic between).
+- Test the tag a few times BEFORE locking it. "Lock tag" in NFC Tools is permanent - you can never change it again.
+  Only lock it if you are sure.
+- Spare tags: you can make one for a friend's phone with only  https://YOURNAME.github.io/ebike/  (no ?nfc=1).
