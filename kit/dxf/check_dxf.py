@@ -3,7 +3,8 @@ from shapely.geometry import Polygon, Point, LineString
 from shapely.ops import unary_union
 T={'bike_tab':4,'strut_eye':4,'motor_hanger':4,'swing_arm':4,'park_lever':4,'park_link':4,'latch_plate':4,
    'heatsink':5,'splash_tray':1.5,'box_body':1.5,'box_front':1.5,'box_rear':1.5,'box_lid':1.5,'lid_bracket':1.5,
-   'sheet_4mm_steel':4,'sheet_5mm_aluminium':5,'sheet_1_5mm_aluminium_5754':1.5}
+   'sheet_4mm_steel':4,'sheet_5mm_aluminium':5,'sheet_1_5mm_aluminium_5754':1.5,
+   'cut_now_4mm_steel':4,'cut_now_5mm_aluminium':5,'cut_now_1_5mm_aluminium_5754':1.5}
 def shapes(m):
     S=[]
     for e in m:
@@ -16,7 +17,7 @@ def shapes(m):
             S.append(('P' if closed else 'OPEN',Polygon(pts) if closed else LineString(pts),None))
     return S
 def bends(m): return [LineString([(e.dxf.start.x,e.dxf.start.y),(e.dxf.end.x,e.dxf.end.y)]) for e in m if e.dxftype()=='LINE' and e.dxf.layer=='BEND']
-for f in sorted(glob.glob('*.dxf'))+sorted(glob.glob('sheets/*.dxf')):
+for f in sorted(glob.glob('*.dxf'))+sorted(glob.glob('sheets/*.dxf'))+sorted(glob.glob('cut_now/*.dxf')):
     n=f.split('/')[-1][:-4]
     if n not in T: continue
     t=T[n]; m=ezdxf.readfile(f).modelspace(); S=shapes(m); B=bends(m); probs=[]

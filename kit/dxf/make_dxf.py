@@ -3,7 +3,7 @@ Layers: CUT = cut lines, BEND = bend lines (do not cut), INFO = part name text (
 import math, ezdxf
 
 PIVOT_OD   = 35.0   # OD of the pivot bushing on the motor hanger (arm turns on it). MEASURE your boss, make bushing to fit.
-BELT_C     = 129.8  # motor shaft -> roller axle, 20T/48T HTD3M with 363 mm belt
+BELT_C     = 129.8  # motor shaft -> roller axle, 22T/48T HTD3M with 366 mm belt
 ROLLER_AX  = 12.2   # PU wheel axle hole (12 mm bolt)
 PIN        = 6.2    # 6 mm quick pins and M6 hinge bolts
 M5, M4, M3 = 5.5, 4.4, 3.4

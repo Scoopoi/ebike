@@ -22,6 +22,7 @@ Pedal assist only (Danish pedelec rules: 250 W, 25 km/h). Turbo is for private l
 ## Folders
 - `kit/dxf/` laser parts. `make_dxf.py` (steel + heatsink), `make_box.py` (1.5 mm alu box), `make_sheets.py` (nests one DXF per material
   into `sheets/`), `check_dxf.py` (checks overlap, hole size vs thickness, web, distance to bend lines). Run all 4 after any change.
+  `make_cut_now.py` -> `cut_now/` = only the parts that are safe to cut (nothing that waits on a measurement). `cut_now/CUT_LIST.md` lists cut vs wait.
   Layers: CUT, BEND (not cut), INFO (names). Units mm.
   Materials: 4 mm steel (S235), 1.5 mm aluminium 5754 (inside radius 1.5, K 0.4), 5 mm aluminium (heatsink, holes 2.5 laser, tap M3 by hand,
   Scoopi chose this on purpose, so check_dxf warns on it).
