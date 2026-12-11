@@ -57,19 +57,27 @@ Box outside: 310 x 170 x 115 mm. With light pods: 214 mm wide.
 |---|---|---|---|
 | Rack rail | 2 | 20×2 mm S235 tube | 365 mm |
 | Cross tube | 4 | 20×2 mm tube | 100 mm (fish-mouth both ends, 120 mm centres) |
+| Motor spine | 1 | 20×2 mm tube | about 125 mm. Fish-mouth the rear end onto the front cross tube, on the centre line, on the outer side of the hanger. Weld the hanger's top band flat to its side (2 long fillet welds) |
 | Rear strut | 2 | 12×1.5 mm tube | about 486 mm hole-to-hole. Tack, test, then weld |
 | Front strut | 2 | 12×1.5 mm tube | about 259 mm hole-to-hole |
 | Pivot bushing | 1 | CNC turned steel | OD 40 (`PIVOT_OD`), ID 32.1 (boss 32 + 0.1), 14 mm long, circlip groove, weld to hanger. See `ARM_ASSEMBLY.md` |
 | Rubber bumpers | 2 | 25 mm rubber | Rail rear ends |
+
+**Cross tube positions** (centres, measured from the rail rear end): **0, 60, 215, 360 mm.**
+Never put a cross tube between 230 and 350 mm: the roller sits right under there and would hit it (in the old model the tube at 297 mm touched the roller, and hit it 15 mm deep when parked).
+60 and 215 mm are under the splash tray holes (tray rear end 45 mm from the rail rear end).
+The motor hanger does not reach the rack by itself (its rear edge is 5 mm in front of the front cross tube), so it hangs on the motor spine.
 
 Slot the strut tube ends, push a strut_eye in, weld. Hinge at the top: M6 bolt + nylock through rail lug and strut eye (snug, it must still fold).
 
 ## 4. Electronics
 
 See `wiring/wiring_diagram.png`. Parts on top of what you have:
-IRFB4110, TC4420, STPS30H100, 2× BAT54, INA181A2, 2 mΩ 3 W shunt (2512), 2× 470 µF 100 V + 1 µF film, XL7015 buck (60 V), small 5 V buck,
+IRFB4110, TC4420, MBR40100FCT (fully insulated), 2× BAT85, INA181A2, 2 mΩ shunt (2512, **2 W or more**: 25 A in Turbo = 1.25 W), 2× 470 µF 100 V + 1 µF film,
+12 V converter **3 A or more, 60 V in** (the XL7015 gives only 0.8 A: 3 white LEDs pull 1.2 A when on), small 5 V buck,
 2× AO3400, DS18B20, LDR, resistors (1k, 10k, 10 Ω, 100k, 6.8k, 4.7k, 220 Ω, 100 Ω), XT90-S, XT60, 30 A fuse **rated 58 V DC or more**,
-8-pin waterproof plug, PAS sensor (12 magnets), speed sensor, 2 reed switches + 2 small 5 mm magnets (DIY brake sensors: magnet on the lever, reed on the lever body, closes when you pull. Cover the glass in heat-shrink), 4 cam latches, 4× 6 mm quick pins.
+8-pin waterproof plug, PAS sensor (12 magnets), speed sensor, 2 reed switches + 2 small 5 mm magnets (DIY brake sensors: magnet on the lever, reed on the lever body, closes when you pull. Cover the glass in heat-shrink), 4 TK4001-2 latches (6 with the hinged lid), 4× 6 mm ball-lock quick pins, 5k pot (6639S) + knob, 5 mm status LED, 2 NFC stickers.
+Full list with what is still missing: `SHOPPING.md` in the repo root.
 
 Use an ESP32 board with a **WROOM** module (not WROVER: it uses pins 16/17 for memory).
 
