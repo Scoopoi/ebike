@@ -49,6 +49,10 @@ Pedal assist only (Danish pedelec rules: 250 W, 25 km/h). Turbo is for private l
 - Makita adapter hole pattern (AliExpress part not arrived). Floor slots give +-6 mm.
 - How far a Makita battery must slide before it lifts off. The 2 battery rows touch end to end, so there may be no room. May need a new layout.
 - Test swing_arm, arm_inner, park_lever and park_link in PLA (`make_pla_test.py` -> `dxf/pla_test/`) on the bike first (spring anchor and park pivot moved 18 mm on 2026-12-09).
+- Spring + park lever do not work as drawn (2026-12-11 check, see kit/ARM_ASSEMBLY.md): hanger spring anchor gives the roller only
+  0.27-0.46x the spring force and is only 55 mm long; lever 22 + link 55 = 77 mm can't reach the parked arm hole (83.6 mm). Needs a redesign.
+- Rack: cross tubes at 0/60/215/360 mm from the rail rear end (never 230-350: roller). Motor hanger hangs on a 20x2 "motor spine" tube
+  (its rear edge is 5 mm short of the front cross tube). 12 V supply must give 3 A (XL7015 is 0.8 A).
 
 ## Rules
 - Never weaken safety: brake cut, fuse rated >= 58 V DC (now a 30 A 1000 V PV fuse), TO-220 insulation kit on the MOSFET.

@@ -235,7 +235,7 @@ const EY=V(-0.12,0.22,0),BOSS=V(1.60,2.19,0);
 /* ---- kit ---- */
 const RY=4.70;
 [0.6,-0.6].forEach(z=>cyl(V(-2.5,RY,z),V(1.15,RY,z),0.1,mSteel,kit));
-[-2.5,-1.0,0.47,1.10].forEach(x=>cyl(V(x,RY,-0.6),V(x,RY,0.6),0.08,mSteel,kit));
+[-2.5,-1.9,-0.35,1.10].forEach(x=>cyl(V(x,RY,-0.6),V(x,RY,0.6),0.10,mSteel,kit));/* cross tubes 20x2 at 0/60/215/360 mm from the rail rear end: not over the roller, under the splash tray holes */cyl(V(1.10,RY,0.155),V(2.35,RY,0.155),0.10,mSteel,kit);/* motor spine: 20x2 tube from the front cross tube forward, the hanger top band is welded to its side */
 /* struts hinge at the rack (fold flat for the locker); quick pins at the bottom */
 const struts=[];
 [1,-1].forEach(s=>{[[V(-2.0,RY,0.6*s),V(EY.x,EY.y,0.80*s),0.3,0.03],[V(0.95,RY,0.6*s),V(BOSS.x,BOSS.y,0.52*s),0.28,-Math.PI+0.077]].forEach(([top,bot,pl,fa])=>{
