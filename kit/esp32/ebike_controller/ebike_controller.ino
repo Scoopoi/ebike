@@ -70,26 +70,28 @@ Preferences prefs;
 void IRAM_ATTR isrPas() {
   uint32_t t = millis(); if (t - pasLast < 8) return;  // debounce
   pasPeriod = t - pasLast; pasLast = t; pasCount++;
-  if (pasCount % PAS_MAGNETS == 0) crankEvt1024 = (uint16_t)(t * 1024 / 1000);
+  if (pasCount % PAS_MAGNETS == 0) crankEvt1024 = (uint16_t)((uint64_t)t * 1024 / 1000);  // 64-bit: t * 1024 overflows 32 bits after 70 min
 }
 void IRAM_ATTR isrSpeed() {
   uint32_t t = millis(); if (t - spdLast < 40) return;  // > 190 km/h impossible = noise
-  spdPeriod = t - spdLast; spdLast = t; wheelRevs++; wheelEvt1024 = (uint16_t)(t * 1024 / 1000);
+  spdPeriod = t - spdLast; spdLast = t; wheelRevs++; wheelEvt1024 = (uint16_t)((uint64_t)t * 1024 / 1000);
 }
 
 // ---------------- PWM helpers (core 2.x and 3.x) ----------------
+// LEDC channels share a timer in pairs (0+1, 2+3, ...). If the motor (20 kHz, 10 bit) and the lights (1 kHz, 8 bit)
+// shared a timer, the light setup would change the motor PWM too. So logical channel n uses hardware channel 2n.
 void pwmSetup(int pin, int ch, int freq, int bits) {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-  ledcAttach(pin, freq, bits);
+  ledcAttachChannel(pin, freq, bits, ch * 2);
 #else
-  ledcSetup(ch, freq, bits); ledcAttachPin(pin, ch);
+  ledcSetup(ch * 2, freq, bits); ledcAttachPin(pin, ch * 2);
 #endif
 }
 void pwmWrite(int pin, int ch, int v) {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   ledcWrite(pin, v);
 #else
-  ledcWrite(ch, v);
+  ledcWrite(ch * 2, v);
 #endif
 }
 float readV(int pin) { return analogReadMilliVolts(pin) / 1000.0; }
@@ -114,7 +116,8 @@ class CmdCb : public BLECharacteristicCallbacks {
     if (cmd == 0x01) { tripM = 0; maxSpeed = 0; rideWh = 0; }
     if (cmd == 0x02 && v.length() >= 3) {
       uint16_t mm = (uint8_t)v[1] | ((uint8_t)v[2] << 8);
-      if (mm > 1000 && mm < 3000) { wheelMm = mm; prefs.putFloat("wheel", wheelMm); }
+      if (mm >= 1800 && mm <= 2400) {   // 700C / 28-29" only: a wrong size would fool the 25 km/h limit
+        wheelMm = mm; prefs.putFloat("wheel", wheelMm); }
     }
     // NOTE: Turbo can NOT be turned on from the phone. Only the red switch.
   }
@@ -221,6 +224,15 @@ void loop() {
   if (!tempOk) target = min(target, 8.0f);    // no heatsink sensor -> gentle only
   if (braking) target = 0;
   if (!turbo && speedKmh >= LIMIT_KMH) target = 0;
+
+  // --- speed sensor check: motor pushing + pedalling but no wheel pulse for 3 s = sensor lost -> motor off ---
+  // (without it, a dead speed sensor reads 0 km/h and the 25 km/h limit never cuts in)
+  static uint32_t pushSince = 0; static bool speedFault = false;
+  bool pushing = pedalling && duty > 0.15 && now - sl > 1000;
+  if (!pushing) pushSince = now;
+  if (now - pushSince > 3000) speedFault = true;
+  if (!pedalling && now - pl > 3000) speedFault = false;   // clears after 3 s without pedalling
+  if (speedFault) target = 0;
 
   // --- current controller (PI on duty) ---
   // amps = BATTERY current (INA181 output has a 10k/1uF RC filter). Motor current = battery current / duty.
